@@ -1,11 +1,12 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import type { I18nConfig } from 'fumadocs-core/i18n';
 import { appName, gitConfig } from './shared';
 
 // Plain config only — DocsLayout is a Client Component and rejects I18nAPI methods.
-const i18nConfig = {
+const i18nConfig: I18nConfig = {
   defaultLanguage: 'zh',
   languages: ['zh', 'en'],
-} as const;
+};
 
 export function baseOptions(locale: string): BaseLayoutProps {
   return {
