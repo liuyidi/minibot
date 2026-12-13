@@ -98,11 +98,12 @@ jobs:
           username: ${{ env.ECS_USER }}
           key: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
           port: ${{ env.ECS_SSH_PORT }}
+          # Do NOT set rm:true against deploy/ — that wipes compose, promote
+          # scripts, and other live deploy assets on the host.
           source: "deploy/docs-site-dist-staging"
           target: "/opt/demo/minibot/deploy"
           strip_components: 1
           overwrite: true
-          rm: true
 
       - name: Promote docs dist on ECS
         uses: appleboy/ssh-action@v1.2.2
