@@ -1,0 +1,15 @@
+---
+title: 评测 Harness
+description: 题集 → 轨迹 → 判定（规划中）。
+status: planned
+---
+
+> **状态：规划中。** 目标是可复跑、可分类失败、默认不依赖真实模型也能绿的 Agent 评测 harness。
+
+计划中的闭环：
+
+```text
+固定题集 → 跑 Loop/Runner → 规则 / 可选 LLM judge → 报告
+```
+
+它补充 pytest，而不是替换单测。工程方案见仓库 [`docs/phases/phase-21-eval-harness.md`](https://github.com/liuyidi/minibot/blob/main/docs/phases/phase-21-eval-harness.md)。

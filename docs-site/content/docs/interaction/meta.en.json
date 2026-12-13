@@ -1,0 +1,14 @@
+{
+  "title": "Interaction",
+  "description": "Interaction",
+  "icon": "MessagesSquare",
+  "pages": [
+    "index",
+    "webui",
+    "cli",
+    "desktop",
+    "app",
+    "channels",
+    "client-api"
+  ]
+}

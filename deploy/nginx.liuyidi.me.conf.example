@@ -7,6 +7,7 @@
 #
 # Layout on ECS:
 #   /opt/demo/minibot/site/.vitepress/dist  → https://liuyidi.me
+#   /opt/demo/minibot/deploy/docs-site-dist → https://liuyidi.me/minibot/docs/
 #   /opt/demo/minibot/deploy/webui-dist     → bot /assets (nginx direct)
 #   minibot container                       → 127.0.0.1:8766 (API / WS / SPA HTML)
 #
@@ -79,6 +80,19 @@ server {
     root /opt/demo/minibot/site/.vitepress/dist;
     index index.html;
     error_page 404 /404.html;
+
+    # Fumadocs handbook (static export with basePath=/minibot/docs).
+    # Must be before the VitePress catch-all `location /`.
+    # Avoid try_files with alias (nginx resolves try_files against root).
+    # Next is built with trailingSlash, so clients use /minibot/docs/zh/.../.
+    location = /minibot/docs {
+        return 301 /minibot/docs/zh/;
+    }
+
+    location ^~ /minibot/docs/ {
+        alias /opt/demo/minibot/deploy/docs-site-dist/;
+        index index.html;
+    }
 
     # VitePress hashed bundles under /assets/
     location /assets/ {

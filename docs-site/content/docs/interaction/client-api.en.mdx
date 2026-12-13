@@ -1,0 +1,19 @@
+---
+title: Client API
+description: REST + WebSocket contract summary.
+---
+
+All clients (CLI / WebUI / Desktop / App / IM bridges) share one protocol:
+
+```text
+Client
+  │  bootstrap + REST + multiplex WebSocket
+  ▼
+minibot FastAPI :8766
+```
+
+- Auth: `X-Minibot-Auth` or Bearer
+- Sessions / messages: REST create & list; WS carries streaming deltas, tool cards, HITL
+- Dev proxy: WebUI `MINIBOT_API_URL` defaults to `http://127.0.0.1:8766`
+
+Full contract: repo [`docs/client-api.md`](https://github.com/liuyidi/minibot/blob/main/docs/client-api.md) and package `@liuyidi/minibot-client`.

@@ -27,6 +27,14 @@ webui/.vite/
 deploy/webui-dist/
 deploy/webui-dist-staging/
 
+# Fumadocs handbook (Publish Docs Site)
+docs-site/node_modules/
+docs-site/.next/
+docs-site/out/
+docs-site/.source/
+deploy/docs-site-dist/
+deploy/docs-site-dist-staging/
+
 # public site (VitePress → https://liuyidi.me)
 site/node_modules/
 site/.vitepress/dist/
@@ -126,3 +134,6 @@ playwright-report/
 blob-report/
 bridge/node_modules/
 node_modules/
+
+# Eval harness run artifacts (keep cases/)
+minibot/evals/artifacts/

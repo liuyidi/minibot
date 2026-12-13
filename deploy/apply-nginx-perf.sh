@@ -5,6 +5,7 @@
 #   - gzip via /etc/nginx/conf.d/zz-minibot-gzip.conf (no duplicate gzip on)
 #   - bot location /assets/ → webui-dist (alias), immutable cache
 #   - apex location /assets/ long-cache when root is site dist
+#   - apex /minibot/docs/ → deploy/docs-site-dist (Fumadocs handbook)
 #   - listen 443 ssl http2 for existing 443 listeners
 #   - nginx -t && systemctl reload nginx (restore backup on failed -t)
 #   - smoke-check gzip + Cache-Control on bot /assets
@@ -17,11 +18,16 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WEBUI_DIST="${WEBUI_DIST:-${ROOT}/deploy/webui-dist}"
+DOCS_DIST="${ROOT}/deploy/docs-site-dist"
 ASSETS_ALIAS="${WEBUI_DIST}/assets/"
 GZIP_SNIPPET="/etc/nginx/conf.d/zz-minibot-gzip.conf"
 
 if [[ ! -d "${WEBUI_DIST}/assets" ]]; then
   echo "apply-nginx-perf: WARN ${WEBUI_DIST}/assets missing — /assets will 404 until Publish WebUI" >&2
+fi
+mkdir -p "${DOCS_DIST}"
+if [[ ! -f "${DOCS_DIST}/zh/index.html" ]]; then
+  echo "apply-nginx-perf: WARN ${DOCS_DIST}/zh missing — /minibot/docs/ empty until Publish Docs Site" >&2
 fi
 
 detect_conf() {
@@ -64,11 +70,7 @@ echo "apply-nginx-perf: assets_alias=${ASSETS_ALIAS}"
 
 # If a previous failed apply left a broken conf, restore newest backup first.
 if ! nginx -t >/dev/null 2>&1; then
-  latest_bak="$(ls -1t "$BACKUP_DIR"/="$(basename "$LIVE")".* 2>/dev/null | head -1 || true)"
-  # also accept older naming if moved from sites-enabled
-  if [[ -z "${latest_bak}" ]]; then
-    latest_bak="$(ls -1t "$BACKUP_DIR"/$(basename "$LIVE").bak.* 2>/dev/null | head -1 || true)"
-  fi
+  latest_bak="$(ls -1t "$BACKUP_DIR"/$(basename "$LIVE").* 2>/dev/null | head -1 || true)"
   if [[ -z "${latest_bak}" ]]; then
     latest_bak="$(ls -1t "$BACKUP_DIR"/* 2>/dev/null | head -1 || true)"
   fi
@@ -124,6 +126,17 @@ APEX_ASSETS = """    # minibot perf: VitePress hashed /assets
     }
 """
 
+APEX_DOCS = """    # minibot docs handbook (Fumadocs → /minibot/docs/)
+    location = /minibot/docs {
+        return 301 /minibot/docs/zh/;
+    }
+
+    location ^~ /minibot/docs/ {
+        alias /opt/demo/minibot/deploy/docs-site-dist/;
+        index index.html;
+    }
+"""
+
 
 def ensure_http2(src: str) -> str:
     return re.sub(
@@ -165,11 +178,11 @@ def server_names(body: str) -> set[str]:
     return names
 
 
-def strip_assets_location(body: str) -> str:
+def strip_location(body: str, pattern: str, label: str) -> str:
     out = []
     i = 0
     while i < len(body):
-        m = re.search(r"(?m)^\s*location\s+/assets/\s*\{", body[i:])
+        m = re.search(pattern, body[i:])
         if not m:
             out.append(body[i:])
             break
@@ -189,12 +202,27 @@ def strip_assets_location(body: str) -> str:
                     break
             j += 1
         else:
-            raise SystemExit("apply-nginx-perf: unbalanced location /assets/")
+            raise SystemExit(f"apply-nginx-perf: unbalanced location {label}")
     return "".join(out)
 
 
-def insert_before_location_slash(body: str, block: str) -> str:
+def strip_assets_location(body: str) -> str:
+    return strip_location(body, r"(?m)^\s*location\s+/assets/\s*\{", "/assets/")
+
+
+def strip_docs_locations(body: str) -> str:
+    body = strip_location(
+        body, r"(?m)^\s*location\s+=\s+/minibot/docs\s*\{", "= /minibot/docs"
+    )
+    return strip_location(
+        body, r"(?m)^\s*location\s+\^~\s+/minibot/docs/\s*\{", "^~ /minibot/docs/"
+    )
+
+
+def insert_before_location_slash(body: str, block: str, *, strip_docs: bool = False) -> str:
     body = strip_assets_location(body)
+    if strip_docs:
+        body = strip_docs_locations(body)
     m = re.search(r"(?m)^(\s*)location\s+/\s*\{", body)
     if m:
         return body[: m.start()] + block + "\n" + body[m.start() :]
@@ -239,7 +267,9 @@ for start, end, body in iter_server_blocks(text):
         r"listen\s+(?:\[::\]:)?443\b", body
     ):
         if "site/.vitepress/dist" in body or re.search(r"(?m)^\s*root\s+", body):
-            body = insert_before_location_slash(body, APEX_ASSETS)
+            body = insert_before_location_slash(
+                body, APEX_DOCS + "\n" + APEX_ASSETS, strip_docs=True
+            )
             patched_apex = True
     pieces.append(body)
     cursor = end

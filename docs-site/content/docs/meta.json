@@ -1,0 +1,13 @@
+{
+  "title": "minibot",
+  "pages": [
+    "index",
+    "getting-started",
+    "capabilities",
+    "interaction",
+    "security",
+    "observability",
+    "deploy",
+    "eval"
+  ]
+}

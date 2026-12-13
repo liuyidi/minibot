@@ -1,0 +1,138 @@
+name: Publish Docs Site (ECS)
+
+# Build the Fumadocs handbook on GitHub Actions, then promote dist on
+# Aliyun ECS (https://liuyidi.me/minibot/docs/). Does not rebuild VitePress
+# portal or minibot / WebUI.
+#
+# Trigger: push to main touching docs-site/** (or deploy scripts / this
+# workflow), or Actions → Run workflow.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "docs-site/**"
+      - "deploy/promote-docs-site.sh"
+      - "deploy/nginx.liuyidi.me.conf.example"
+      - ".github/workflows/publish-docs-site.yml"
+
+concurrency:
+  # Share with other ECS publish workflows so concurrent git reset on the host
+  # cannot interleave.
+  group: aliyun-ecs-demo-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-docs-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      ECS_HOST: ${{ vars.ECS_HOST || '116.62.35.76' }}
+      ECS_USER: ${{ vars.ECS_USER || 'root' }}
+      ECS_SSH_PORT: ${{ vars.ECS_SSH_PORT || 22 }}
+
+    outputs:
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+
+    steps:
+      - name: Resolve deploy metadata
+        id: meta
+        run: |
+          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.16.1 --activate
+
+      - name: Build docs site
+        working-directory: docs-site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: /minibot/docs
+          NPM_CONFIG_REGISTRY: https://registry.npmmirror.com
+
+      - name: Stage dist for upload
+        run: |
+          rm -rf deploy/docs-site-dist-staging
+          mkdir -p deploy
+          cp -a docs-site/out deploy/docs-site-dist-staging
+          test -f deploy/docs-site-dist-staging/zh/index.html
+          test -f deploy/docs-site-dist-staging/en/index.html
+
+      - name: Pull minibot commit on ECS
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ env.ECS_HOST }}
+          username: ${{ env.ECS_USER }}
+          key: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+          port: ${{ env.ECS_SSH_PORT }}
+          command_timeout: 5m
+          script: |
+            set -euo pipefail
+            git config --global --add safe.directory /opt/demo/minibot
+            cd /opt/demo/minibot
+            git fetch origin "${{ github.sha }}"
+            git reset --hard "${{ github.sha }}"
+            echo "HEAD=$(git rev-parse --short HEAD)"
+            rm -rf deploy/docs-site-dist-staging
+            mkdir -p deploy/docs-site-dist-staging
+
+      - name: Upload docs dist to ECS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ env.ECS_HOST }}
+          username: ${{ env.ECS_USER }}
+          key: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+          port: ${{ env.ECS_SSH_PORT }}
+          source: "deploy/docs-site-dist-staging"
+          target: "/opt/demo/minibot/deploy"
+          strip_components: 1
+          overwrite: true
+          rm: true
+
+      - name: Promote docs dist on ECS
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ env.ECS_HOST }}
+          username: ${{ env.ECS_USER }}
+          key: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+          port: ${{ env.ECS_SSH_PORT }}
+          command_timeout: 5m
+          script: |
+            set -euo pipefail
+            cd /opt/demo/minibot
+            bash deploy/promote-docs-site.sh
+            test -f deploy/docs-site-dist/zh/index.html
+            test -f deploy/docs-site-dist/en/getting-started/index.html
+            # Ensure apex nginx serves /minibot/docs/ (idempotent with Publish Nginx Perf).
+            chmod +x deploy/apply-nginx-perf.sh
+            SKIP_VERIFY=1 bash deploy/apply-nginx-perf.sh
+            curl -fsS -o /dev/null -w "local docs %{http_code}\n" \
+              -H "Host: liuyidi.me" https://127.0.0.1/minibot/docs/zh/ -k
+
+      - name: Verify public docs URLs
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ env.ECS_HOST }}
+          username: ${{ env.ECS_USER }}
+          key: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+          port: ${{ env.ECS_SSH_PORT }}
+          command_timeout: 2m
+          script: |
+            set -euo pipefail
+            curl -fsS -o /dev/null -w "public docs zh %{http_code}\n" https://liuyidi.me/minibot/docs/zh/
+            curl -fsS -o /dev/null -w "public docs en %{http_code}\n" https://liuyidi.me/minibot/docs/en/

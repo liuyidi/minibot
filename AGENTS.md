@@ -12,6 +12,8 @@ minibot/     # Python package (agent loop, channels, tools, API)
 webui/       # Vite React SPA (build → webui/dist)
 desktop/     # Desktop app (local gateway + sidecar)
 site/        # VitePress public site (liuyidi.me / minibot overview)
+docs-site/   # Fumadocs product handbook → https://liuyidi.me/minibot/docs/
+docs/        # Engineering notes (phases / plans); not the public handbook
 Dockerfile.minibot
 ```
 
@@ -41,6 +43,11 @@ cd webui && npm test
 # Public site (https://liuyidi.me)
 cd site && npm ci && npm run docs:dev    # / and /minibot/
 cd site && npm run docs:build && npm run docs:check
+
+# Product handbook (https://liuyidi.me/minibot/docs/)
+cd docs-site && pnpm install && pnpm dev
+# static export for ECS:
+cd docs-site && NEXT_PUBLIC_BASE_PATH=/minibot/docs pnpm build:static
 ```
 
 Demo image:

@@ -1,0 +1,11 @@
+{
+  "title": "Security",
+  "description": "Security",
+  "icon": "Shield",
+  "pages": [
+    "index",
+    "hitl",
+    "permissions",
+    "sandbox-isolation"
+  ]
+}

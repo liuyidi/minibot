@@ -1,0 +1,20 @@
+---
+title: 配置
+description: env / config.json 配置层。
+---
+
+配置大致分三层（后者可覆盖前者中的可写项）：
+
+```text
+环境变量 / .env（含 .env.models 合并）
+       ↓
+~/.minibot/config.json  →  Settings API 持久化
+       ↓
+运行时 AppState.config（改模型 / preset / MCP 等）
+```
+
+- 环境变量前缀：`MINIBOT_SERVER_`
+- 推荐拆分：`.env.runtime` + `.env.models` → `./scripts/merge-env.sh` → `.env`
+- 平台密钥只走 env，不写入 `config.json`
+
+数据目录默认 `~/.minibot/`（可用 `MINIBOT_SERVER_DATA_DIR` 覆盖）。

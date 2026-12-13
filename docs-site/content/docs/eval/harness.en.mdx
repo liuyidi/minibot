@@ -1,0 +1,15 @@
+---
+title: Eval harness
+description: Cases → traces → judgments (planned).
+status: planned
+---
+
+> **Status: planned.** Goal: a replayable agent eval harness that classifies failures and stays green without live model calls by default.
+
+Planned loop:
+
+```text
+Fixed cases → run Loop/Runner → rules / optional LLM judge → report
+```
+
+It complements pytest; it does not replace unit tests. Design notes: [`docs/phases/phase-21-eval-harness.md`](https://github.com/liuyidi/minibot/blob/main/docs/phases/phase-21-eval-harness.md).

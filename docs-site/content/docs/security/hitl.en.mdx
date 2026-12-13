@@ -1,0 +1,16 @@
+---
+title: HITL approval
+description: Policy, persistence, and approval cards.
+---
+
+HITL is not "please confirm" text from the model. The runtime pauses before side-effecting tools until the user approve / rejects in an auditable way.
+
+```text
+LLM tool call → ApprovalPolicy → persist PendingApproval
+             → approval_required event → WebUI / Dev UI card
+             → approve / reject → continue or return rejection
+```
+
+Defaults that require approval: `exec`, `write_file`, `edit_file`, `write_memory`, all MCP tools, and any tool with `approval_mode="always"`.
+
+Approvals survive restart and are exposed over REST / WebSocket.

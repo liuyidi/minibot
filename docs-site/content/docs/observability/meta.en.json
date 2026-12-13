@@ -1,0 +1,11 @@
+{
+  "title": "Observability",
+  "description": "Observability",
+  "icon": "Activity",
+  "pages": [
+    "index",
+    "langfuse",
+    "traces",
+    "otel-boot"
+  ]
+}

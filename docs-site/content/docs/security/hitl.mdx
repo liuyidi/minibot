@@ -1,0 +1,16 @@
+---
+title: HITL 审批
+description: 审批策略、持久化与卡片。
+---
+
+HITL 的目标不是让模型在文本里写「请确认」，而是让运行时在执行有副作用的动作前暂停，等待可审计的批准 / 拒绝。
+
+```text
+LLM tool call → ApprovalPolicy → PendingApproval 落盘
+             → approval_required 事件 → WebUI / Dev UI 卡片
+             → approve / reject → 继续或返回拒绝结果
+```
+
+默认需要确认的包括：`exec`、`write_file`、`edit_file`、`write_memory`、全部 MCP 工具，以及 `approval_mode="always"` 的工具。
+
+审批状态可重启恢复，并通过 REST / WebSocket 暴露给客户端。

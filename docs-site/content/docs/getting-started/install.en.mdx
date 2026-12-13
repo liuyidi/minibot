@@ -1,0 +1,29 @@
+---
+title: Install and run
+description: Install the runtime and start it once.
+---
+
+## Runtime
+
+```bash
+cd minibot
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[feishu,weixin]"
+# Provide OPENAI_API_KEY, or use .env.runtime + .env.models
+minibot
+```
+
+- Health: `http://127.0.0.1:8766/health`
+- Dev UI: `http://127.0.0.1:8766/ui/`
+- Packaged WebUI (when `webui/dist` exists): `http://127.0.0.1:8766/`
+
+## WebUI development
+
+```bash
+cd webui
+npm install
+MINIBOT_API_URL=http://127.0.0.1:8766 npm run dev
+```
+
+The dev server proxies `/api`, `/auth`, and `/webui` to the runtime.

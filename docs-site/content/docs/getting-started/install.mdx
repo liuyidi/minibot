@@ -1,0 +1,29 @@
+---
+title: 安装与启动
+description: 安装运行时并完成第一次启动。
+---
+
+## 运行时
+
+```bash
+cd minibot
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[feishu,weixin]"
+# 至少准备 OPENAI_API_KEY，或使用 .env.runtime + .env.models
+minibot
+```
+
+- Health：`http://127.0.0.1:8766/health`
+- Dev UI：`http://127.0.0.1:8766/ui/`
+- 打包 WebUI（存在 `webui/dist` 时）：`http://127.0.0.1:8766/`
+
+## WebUI 开发
+
+```bash
+cd webui
+npm install
+MINIBOT_API_URL=http://127.0.0.1:8766 npm run dev
+```
+
+默认把 `/api` `/auth` `/webui` 代理到 runtime。

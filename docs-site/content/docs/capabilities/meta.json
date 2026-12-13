@@ -1,0 +1,18 @@
+{
+  "title": "核心能力",
+  "description": "核心能力",
+  "icon": "Blocks",
+  "pages": [
+    "index",
+    "agent-loop",
+    "models",
+    "tools",
+    "sandbox",
+    "mcp",
+    "memory-context",
+    "skills",
+    "subagents",
+    "knowledge",
+    "automations"
+  ]
+}

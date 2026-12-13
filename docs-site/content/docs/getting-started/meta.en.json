@@ -1,0 +1,11 @@
+{
+  "title": "Getting started",
+  "description": "Getting started",
+  "icon": "Rocket",
+  "pages": [
+    "index",
+    "install",
+    "first-chat",
+    "concepts"
+  ]
+}

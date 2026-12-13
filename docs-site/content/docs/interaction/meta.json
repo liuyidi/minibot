@@ -1,0 +1,14 @@
+{
+  "title": "交互",
+  "description": "交互",
+  "icon": "MessagesSquare",
+  "pages": [
+    "index",
+    "webui",
+    "cli",
+    "desktop",
+    "app",
+    "channels",
+    "client-api"
+  ]
+}

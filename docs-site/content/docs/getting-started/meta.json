@@ -1,0 +1,11 @@
+{
+  "title": "入门",
+  "description": "入门",
+  "icon": "Rocket",
+  "pages": [
+    "index",
+    "install",
+    "first-chat",
+    "concepts"
+  ]
+}

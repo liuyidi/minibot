@@ -1,6 +1,6 @@
 # minibot docs
 
-> 单一文档根（2026-07-30 整理）。旧的 `docs/`（nanobot 产品手册）、`docs-plan/`、`minibot/docs/superpowers/` 已合并清理，勿再往回放。
+> 工程文档根（phases / plans / notes）。**用户向产品手册**在 [`docs-site/`](../docs-site/)（Fumadocs），公网：[liuyidi.me/minibot/docs](https://liuyidi.me/minibot/docs/zh/)。门户简介仍在 [`site/`](../site/)。
 
 ## 从这里读
 
@@ -8,9 +8,11 @@
 |------|------|
 | [`CHANGELOG.md`](../CHANGELOG.md) / [`CHANGELOG.zh.md`](../CHANGELOG.zh.md) | **产品更新日志**（用户向时间线；公网：[liuyidi.me/minibot/changelog](https://liuyidi.me/minibot/changelog/)） |
 | 公网简介 | [https://liuyidi.me/minibot/](https://liuyidi.me/minibot/) |
+| 产品手册 | [https://liuyidi.me/minibot/docs/zh/](https://liuyidi.me/minibot/docs/zh/)（源码 [`docs-site/`](../docs-site/)） |
 | [`getting-started.md`](./getting-started.md) | 本地启动 minibot + Dev UI / WebUI |
 | [`status.md`](./status.md) | **现状快照**：已实现能力、配置位置、下一刀 |
-| [`migration.md`](./migration.md) | **主路线图**（Phase / MSV / checklist） |
+| [`migration.md`](./migration.md) | **主路线图**（Phase / MSV / checklist；v3.7 含学习深度轨） |
+| [`phases/phase-21-eval-harness.md`](./phases/phase-21-eval-harness.md) | **学习下一刀**：评测 harness 方案（L1） |
 | [`client-api.md`](./client-api.md) | **统一客户端合同** + 渐进迁移 + OpenAPI；实现包 [`packages/minibot-client`](../packages/minibot-client) |
 | [`human-in-the-loop.md`](./human-in-the-loop.md) | **HITL 审批**：策略、持久化、REST / WS 合同与 UI 渲染 |
 | [`observability-web-boot.md`](./observability-web-boot.md) | **Web 启动观测（OTel）**：boot spans → Collector → Tempo / Grafana |

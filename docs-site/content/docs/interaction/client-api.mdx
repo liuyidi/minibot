@@ -1,0 +1,19 @@
+---
+title: Client API
+description: REST + WebSocket 合同摘要。
+---
+
+所有客户端（CLI / WebUI / Desktop / App / IM 桥）走同一套协议：
+
+```text
+Client
+  │  bootstrap + REST + multiplex WebSocket
+  ▼
+minibot FastAPI :8766
+```
+
+- 鉴权：`X-Minibot-Auth` 或 Bearer
+- 会话与消息：REST 创建 / 列表；WS 承载流式 delta、工具卡片、HITL
+- 开发代理：WebUI 的 `MINIBOT_API_URL` 默认指向 `http://127.0.0.1:8766`
+
+完整合同见仓库 [`docs/client-api.md`](https://github.com/liuyidi/minibot/blob/main/docs/client-api.md) 与包 `@liuyidi/minibot-client`。

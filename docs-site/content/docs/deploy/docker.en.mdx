@@ -1,0 +1,13 @@
+---
+title: Docker
+description: Run the runtime from an image.
+---
+
+The repo root ships `Dockerfile.minibot` (Python runtime; WebUI is mounted at deploy time).
+
+```bash
+docker build -f Dockerfile.minibot -t minibot:local .
+# Mount data + env as needed, expose 8766
+```
+
+Compose and ECS mount details: [`deploy/`](https://github.com/liuyidi/minibot/tree/main/deploy).

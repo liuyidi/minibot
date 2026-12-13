@@ -44,9 +44,10 @@ description: minibot 是本地优先的 AI Agent 运行时：模型、工具、�
 
 ## 四、建议阅读顺序
 
-1. [打开 Web](https://bot.liuyidi.me/) — 先走通一轮对话
-2. [CLI](/minibot/cli/) — `npm i -g @liuyidi/minibot`，终端里登录与对话
-3. [Web](/minibot/web/) · [Desktop](/minibot/desktop/) · [App](/minibot/app/) — 按入口了解能力
-4. [下载 Desktop / App](/minibot/download/) — 需要本机或手机端时
-5. [更新日志](/minibot/changelog/) — 当前版本用户能感知的变更
-6. 要自建再看 [GitHub README](https://github.com/liuyidi/minibot/blob/main/README.zh.md)
+1. [完整文档手册](/minibot/docs/zh/)（[English](/minibot/docs/en/)）— 入门、能力、交互、安全、可观察、部署、评测
+2. [打开 Web](https://bot.liuyidi.me/) — 先走通一轮对话
+3. [CLI](/minibot/cli/) — `npm i -g @liuyidi/minibot`，终端里登录与对话
+4. [Web](/minibot/web/) · [Desktop](/minibot/desktop/) · [App](/minibot/app/) — 按入口了解能力
+5. [下载 Desktop / App](/minibot/download/) — 需要本机或手机端时
+6. [更新日志](/minibot/changelog/) — 当前版本用户能感知的变更
+7. 要自建再看 [GitHub README](https://github.com/liuyidi/minibot/blob/main/README.zh.md)

@@ -1,0 +1,11 @@
+{
+  "title": "评测与优化",
+  "description": "评测与优化",
+  "icon": "Gauge",
+  "pages": [
+    "index",
+    "harness",
+    "compaction",
+    "fallback-tuning"
+  ]
+}

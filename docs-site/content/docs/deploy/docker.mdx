@@ -1,0 +1,13 @@
+---
+title: Docker
+description: 用镜像跑 runtime。
+---
+
+仓库根有 `Dockerfile.minibot`（Python runtime；WebUI 在部署时挂载）。
+
+```bash
+docker build -f Dockerfile.minibot -t minibot:local .
+# 按需挂载数据目录与环境变量后运行，暴露 8766
+```
+
+Compose 与 ECS 挂载细节见 [`deploy/`](https://github.com/liuyidi/minibot/tree/main/deploy)。

@@ -1,0 +1,11 @@
+---
+title: 第一次对话
+description: 在 Dev UI / WebUI 里发出第一轮对话。
+---
+
+1. 确认 `GET /health` 返回 `{ "runtime": "minibot" }`。
+2. 打开 Dev UI：`http://127.0.0.1:8766/ui/`，或启动 WebUI 开发服务器。
+3. 选择模型（平台内置或 BYOK preset），发送一条消息。
+4. 观察流式 delta；需要时可中途 Stop。
+
+若启用了高风险工具，运行时会先弹出 HITL 审批卡片，详见 [HITL 审批](/security/hitl)。

@@ -1,0 +1,11 @@
+{
+  "title": "Eval and optimization",
+  "description": "Eval and optimization",
+  "icon": "Gauge",
+  "pages": [
+    "index",
+    "harness",
+    "compaction",
+    "fallback-tuning"
+  ]
+}

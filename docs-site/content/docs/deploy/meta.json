@@ -1,0 +1,11 @@
+{
+  "title": "部署",
+  "description": "部署",
+  "icon": "Server",
+  "pages": [
+    "index",
+    "docker",
+    "self-host",
+    "config"
+  ]
+}

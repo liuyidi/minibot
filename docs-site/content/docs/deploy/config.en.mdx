@@ -1,0 +1,20 @@
+---
+title: Configuration
+description: env / config.json layers.
+---
+
+Configuration has three layers (later layers can override writable fields):
+
+```text
+Environment / .env (including merged .env.models)
+       ↓
+~/.minibot/config.json  →  persisted via Settings API
+       ↓
+Runtime AppState.config (models / presets / MCP, …)
+```
+
+- Env prefix: `MINIBOT_SERVER_`
+- Recommended split: `.env.runtime` + `.env.models` → `./scripts/merge-env.sh` → `.env`
+- Platform secrets stay in env and are never written to `config.json`
+
+Data defaults to `~/.minibot/` (override with `MINIBOT_SERVER_DATA_DIR`).

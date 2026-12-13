@@ -6,6 +6,7 @@ mini-langfuse 在腾讯云（`https://mlf.liuyidi.me`）；minikb 在火山引�
 | 域名 | 本机角色 | 发布 |
 |------|----------|------|
 | https://liuyidi.me | VitePress SSG（`site/` → `site/.vitepress/dist`） | `Publish Site (ECS)` |
+| https://liuyidi.me/minibot/docs/ | Fumadocs 手册（`docs-site/` → `deploy/docs-site-dist`） | `Publish Docs Site (ECS)` |
 | https://bot.liuyidi.me | minibot `:8766` + 挂载 `deploy/webui-dist`；hashed `/assets` 经 `downloads.liuyidi.me` | Server / WebUI 分开 |
 | https://downloads.liuyidi.me | OSS `liuyidi`；**应**再套阿里云 CDN 边缘（见 `docs/downloads-cdn.md`） | 控制台 / `Configure Downloads CDN` |
 
@@ -17,8 +18,11 @@ ECS：`root@116.62.35.76`，代码 `/opt/demo/minibot/`。
 - `docker-compose.yml` / `up.sh` / `.env.example` — Python 瘦镜像；WebUI bind-mount `./webui-dist`
 - `promote-site.sh` / `promote-webui.sh` — CI 上传后切换静态产物（WebUI 必须原地写目录，不能换 mount inode）
 - `build-site.sh` — 可选：ECS 本机构建 site（生产优先 CI 构建）
-- `nginx.liuyidi.me.conf.example` — apex + bot（不含 kb / mlf）；bot `/assets` 由 nginx 直出 + gzip + 长缓存
+- `nginx.liuyidi.me.conf.example` — apex + bot（不含 kb / mlf）；含 `/minibot/docs/` → `deploy/docs-site-dist`；bot `/assets` 由 nginx 直出 + gzip + 长缓存
+- `promote-docs-site.sh` — 原子切换 Fumadocs 手册 dist（`Publish Docs Site (ECS)`）
 - `apply-nginx-perf.sh` — 把上述 example 装到本机 nginx（保留 live 证书行）；或跑 `Publish Nginx Perf (ECS)`
+
+首次上线手册前，需在 ECS apex server 块加入 `location ^~ /minibot/docs/`（见 example），`nginx -t && reload` 后再跑 Publish Docs Site。
 - `setup-swap.sh` / `setup-docker-mirror.sh` — 2C2G 宿主机一次性脚本
 
 ## 生产认证

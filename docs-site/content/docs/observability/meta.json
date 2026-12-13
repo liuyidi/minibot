@@ -1,0 +1,11 @@
+{
+  "title": "可观察",
+  "description": "可观察",
+  "icon": "Activity",
+  "pages": [
+    "index",
+    "langfuse",
+    "traces",
+    "otel-boot"
+  ]
+}
