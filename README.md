@@ -41,7 +41,7 @@
 ```text
 minibot/              # Python package (agent, API, channels, tools)
 webui/                # Vite + React SPA (build → webui/dist)
-desktop/              # Desktop app (local gateway + sidecar)
+apps/                 # Desktop / iOS / Android / Harmony clients
 site/                 # VitePress public site (liuyidi.me / minibot overview)
 Dockerfile.minibot    # Python runtime image (WebUI mounted at deploy time)
 docs/                 # Design and phase docs

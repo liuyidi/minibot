@@ -1,0 +1,420 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		5924CC9183C84596A475E0C7 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35469EC89A7743F0BF16C684 /* LoginView.swift */; };
+		FD2DDE03F92C4377A115777F /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6857DBE8A8F24DE385D6C939 /* ChatView.swift */; };
+		E01DF8B2A76C40A0B5439D75 /* DeviceTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1C9A18E7614C11A9E6E9D5 /* DeviceTool.swift */; };
+		A39C655FDED6452EBA6470D8 /* DeviceToolDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52160463E354889BDCDEE1C /* DeviceToolDetailView.swift */; };
+		6ED9A905917346C5806E2CCE /* DeviceToolsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED2512F766734CEAB13735F1 /* DeviceToolsListView.swift */; };
+		B96BA174382648F296BF9DD7 /* MediaPickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BD69AE9C6F6473593CB4E77 /* MediaPickers.swift */; };
+		C5869303C53047EA90480B0C /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B8900AADCCE42A5A25F529E /* ShareSheet.swift */; };
+		1682FD453E5748F9BC9EDCD2 /* SessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96321D85A76416CAB34D72D /* SessionsView.swift */; };
+		5526D36BAB7F4C2DA0F7A579 /* AboutSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF198F0CEB84984BC547B01 /* AboutSettingsView.swift */; };
+		67001B406E6A4EDD8A5F93E6 /* AccountSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052B481C56C84D78850DF3D5 /* AccountSettingsView.swift */; };
+		C4E3A7DBF15F49A8A27A5908 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C539E6816BFF4D3A8DA8EF83 /* AppearanceSettingsView.swift */; };
+		0A5C560C56024967B5A6D0B7 /* DevicesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D9412C0544140B0C527D8 /* DevicesSettingsView.swift */; };
+		522CAE79347F41609F46A77A /* LanguageSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7107B6FCF7C34492AB5A1242 /* LanguageSettingsView.swift */; };
+		C319747D400C46CBB12FE5F3 /* ProfileSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5E1A4560244A83B743253E /* ProfileSettingsView.swift */; };
+		8515A7E136F2450699D2193F /* ServerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DC09C59AE2D471293498B34 /* ServerSettingsView.swift */; };
+		DA1B1AF0C9B0454A9CA6A0B5 /* SettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233D2E73D3244C593FB1CB0 /* SettingsComponents.swift */; };
+		4C71F86730094157A70C249B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8638B3FABA6549C48001CF4B /* SettingsView.swift */; };
+		9F51933C80554CDBBDB4696F /* ThemePackSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07D91ED1D454B2FAB7DC3B6 /* ThemePackSettingsView.swift */; };
+		F649EA596FD740F38E4149FF /* MinibotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D92BDD45063405BA6838690 /* MinibotApp.swift */; };
+		87DFBFAF56644180BD953CE8 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35E19259E0E84C68A50F4939 /* RootView.swift */; };
+		FBC2B14F1EAA4B519F8A0441 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307B45DE67FC4E78A31BFC7B /* AppModel.swift */; };
+		DCAA13ADBCAC43CC9896757B /* MiniAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2FD0530AE17476684B421E6 /* MiniAuthClient.swift */; };
+		2F81A91A73714D6FBA991178 /* PreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDE607B52344259893BF554 /* PreferencesStore.swift */; };
+		3AA175ADCAFB4430BD1082DE /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B6490F8DE64A2D970920BD /* AppTheme.swift */; };
+		FE7BEE5E42894C69AFAC52C0 /* MainTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4398C06E0B4139977019B1 /* MainTabBar.swift */; };
+		BB6267EEB17640989CD2453A /* ThemePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5556B27E1D30408AA80CB4FE /* ThemePacks.swift */; };
+		33D4228D129B43259B56BB54 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7FDB310E6CE54CD2832A752D /* Assets.xcassets */; };
+		4ACE77EF89634B5D99EE8D57 /* MinibotClient in Frameworks */ = {isa = PBXBuildFile; productRef = FDCDD004A8BD4FD38D571970 /* MinibotClient */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		7FFCBA25B0E2488D9E49E1B0 /* MinibotApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MinibotApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		35469EC89A7743F0BF16C684 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		6857DBE8A8F24DE385D6C939 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		7E1C9A18E7614C11A9E6E9D5 /* DeviceTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTool.swift; sourceTree = "<group>"; };
+		C52160463E354889BDCDEE1C /* DeviceToolDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceToolDetailView.swift; sourceTree = "<group>"; };
+		ED2512F766734CEAB13735F1 /* DeviceToolsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceToolsListView.swift; sourceTree = "<group>"; };
+		8BD69AE9C6F6473593CB4E77 /* MediaPickers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPickers.swift; sourceTree = "<group>"; };
+		1B8900AADCCE42A5A25F529E /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
+		C96321D85A76416CAB34D72D /* SessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsView.swift; sourceTree = "<group>"; };
+		7FF198F0CEB84984BC547B01 /* AboutSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsView.swift; sourceTree = "<group>"; };
+		052B481C56C84D78850DF3D5 /* AccountSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsView.swift; sourceTree = "<group>"; };
+		C539E6816BFF4D3A8DA8EF83 /* AppearanceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsView.swift; sourceTree = "<group>"; };
+		4A1D9412C0544140B0C527D8 /* DevicesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesSettingsView.swift; sourceTree = "<group>"; };
+		7107B6FCF7C34492AB5A1242 /* LanguageSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSettingsView.swift; sourceTree = "<group>"; };
+		8B5E1A4560244A83B743253E /* ProfileSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSettingsView.swift; sourceTree = "<group>"; };
+		4DC09C59AE2D471293498B34 /* ServerSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettingsView.swift; sourceTree = "<group>"; };
+		A233D2E73D3244C593FB1CB0 /* SettingsComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsComponents.swift; sourceTree = "<group>"; };
+		8638B3FABA6549C48001CF4B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A07D91ED1D454B2FAB7DC3B6 /* ThemePackSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePackSettingsView.swift; sourceTree = "<group>"; };
+		3D92BDD45063405BA6838690 /* MinibotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinibotApp.swift; sourceTree = "<group>"; };
+		35E19259E0E84C68A50F4939 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		307B45DE67FC4E78A31BFC7B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		E2FD0530AE17476684B421E6 /* MiniAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniAuthClient.swift; sourceTree = "<group>"; };
+		3FDE607B52344259893BF554 /* PreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesStore.swift; sourceTree = "<group>"; };
+		32B6490F8DE64A2D970920BD /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		9B4398C06E0B4139977019B1 /* MainTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabBar.swift; sourceTree = "<group>"; };
+		5556B27E1D30408AA80CB4FE /* ThemePacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePacks.swift; sourceTree = "<group>"; };
+		7FDB310E6CE54CD2832A752D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		74F579EDFEB14AF08FA81E4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		53E0787553A64100860F924D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4ACE77EF89634B5D99EE8D57 /* MinibotClient in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6C1014D69A544A8DABECD223 = {
+			isa = PBXGroup;
+			children = (
+				B5E61F5DFFF049AE94DE5AE5 /* MinibotApp */,
+				D331CE30FE1B415EABC08F1E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D331CE30FE1B415EABC08F1E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7FFCBA25B0E2488D9E49E1B0 /* MinibotApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B5E61F5DFFF049AE94DE5AE5 /* MinibotApp */ = {
+			isa = PBXGroup;
+			children = (
+				3D92BDD45063405BA6838690 /* MinibotApp.swift */,
+				35E19259E0E84C68A50F4939 /* RootView.swift */,
+				71DF101632A2487985EF61FC /* Features */,
+				BD3B27381F5B4F5594A4164D /* Services */,
+				DBFA701F81B44A68B0A488DC /* Theme */,
+				7FDB310E6CE54CD2832A752D /* Assets.xcassets */,
+				74F579EDFEB14AF08FA81E4F /* Info.plist */,
+			);
+			path = MinibotApp;
+			sourceTree = "<group>";
+		};
+		71DF101632A2487985EF61FC /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				E67BF9F629B54C36BB5D1D8E /* Sessions */,
+				2292C629718542329BB0E4C2 /* Devices */,
+				D7C0B0CB7BB149D395CC04F7 /* Chat */,
+				78E8ADA56EEC4D61BC8A1B50 /* Auth */,
+				5AC60A5DC3194E1EB876F916 /* Settings */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		E67BF9F629B54C36BB5D1D8E /* Sessions */ = {
+			isa = PBXGroup;
+			children = (
+				C96321D85A76416CAB34D72D /* SessionsView.swift */,
+			);
+			path = Sessions;
+			sourceTree = "<group>";
+		};
+		2292C629718542329BB0E4C2 /* Devices */ = {
+			isa = PBXGroup;
+			children = (
+				7E1C9A18E7614C11A9E6E9D5 /* DeviceTool.swift */,
+				C52160463E354889BDCDEE1C /* DeviceToolDetailView.swift */,
+				ED2512F766734CEAB13735F1 /* DeviceToolsListView.swift */,
+				8BD69AE9C6F6473593CB4E77 /* MediaPickers.swift */,
+				1B8900AADCCE42A5A25F529E /* ShareSheet.swift */,
+			);
+			path = Devices;
+			sourceTree = "<group>";
+		};
+		D7C0B0CB7BB149D395CC04F7 /* Chat */ = {
+			isa = PBXGroup;
+			children = (
+				6857DBE8A8F24DE385D6C939 /* ChatView.swift */,
+			);
+			path = Chat;
+			sourceTree = "<group>";
+		};
+		78E8ADA56EEC4D61BC8A1B50 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				35469EC89A7743F0BF16C684 /* LoginView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		5AC60A5DC3194E1EB876F916 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				7FF198F0CEB84984BC547B01 /* AboutSettingsView.swift */,
+				052B481C56C84D78850DF3D5 /* AccountSettingsView.swift */,
+				C539E6816BFF4D3A8DA8EF83 /* AppearanceSettingsView.swift */,
+				4A1D9412C0544140B0C527D8 /* DevicesSettingsView.swift */,
+				7107B6FCF7C34492AB5A1242 /* LanguageSettingsView.swift */,
+				8B5E1A4560244A83B743253E /* ProfileSettingsView.swift */,
+				4DC09C59AE2D471293498B34 /* ServerSettingsView.swift */,
+				A233D2E73D3244C593FB1CB0 /* SettingsComponents.swift */,
+				8638B3FABA6549C48001CF4B /* SettingsView.swift */,
+				A07D91ED1D454B2FAB7DC3B6 /* ThemePackSettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		BD3B27381F5B4F5594A4164D /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				307B45DE67FC4E78A31BFC7B /* AppModel.swift */,
+				E2FD0530AE17476684B421E6 /* MiniAuthClient.swift */,
+				3FDE607B52344259893BF554 /* PreferencesStore.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		DBFA701F81B44A68B0A488DC /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				32B6490F8DE64A2D970920BD /* AppTheme.swift */,
+				9B4398C06E0B4139977019B1 /* MainTabBar.swift */,
+				5556B27E1D30408AA80CB4FE /* ThemePacks.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3017E5FE93FD4EA0BAF22754 /* MinibotApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8FF2002B49EB4E8186D69A12 /* Build configuration list for PBXNativeTarget "MinibotApp" */;
+			buildPhases = (
+				DA0C6F44A3C14470A25775E1 /* Sources */,
+				53E0787553A64100860F924D /* Frameworks */,
+				B9ED8F2FE5144EECAFCF14EA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MinibotApp;
+			packageProductDependencies = (
+				FDCDD004A8BD4FD38D571970 /* MinibotClient */,
+			);
+			productName = MinibotApp;
+			productReference = 7FFCBA25B0E2488D9E49E1B0 /* MinibotApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2D34D612D1CF4879B1EF28F3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 896BA461D79548038C2800E9 /* Build configuration list for PBXProject "MinibotApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 6C1014D69A544A8DABECD223;
+			packageReferences = (
+				E1554A01A8864B4ABF2E675C /* XCLocalSwiftPackageReference "../MinibotClient" */,
+			);
+			productRefGroup = D331CE30FE1B415EABC08F1E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3017E5FE93FD4EA0BAF22754 /* MinibotApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B9ED8F2FE5144EECAFCF14EA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33D4228D129B43259B56BB54 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DA0C6F44A3C14470A25775E1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5924CC9183C84596A475E0C7 /* LoginView.swift in Sources */,
+				FD2DDE03F92C4377A115777F /* ChatView.swift in Sources */,
+				E01DF8B2A76C40A0B5439D75 /* DeviceTool.swift in Sources */,
+				A39C655FDED6452EBA6470D8 /* DeviceToolDetailView.swift in Sources */,
+				6ED9A905917346C5806E2CCE /* DeviceToolsListView.swift in Sources */,
+				B96BA174382648F296BF9DD7 /* MediaPickers.swift in Sources */,
+				C5869303C53047EA90480B0C /* ShareSheet.swift in Sources */,
+				1682FD453E5748F9BC9EDCD2 /* SessionsView.swift in Sources */,
+				5526D36BAB7F4C2DA0F7A579 /* AboutSettingsView.swift in Sources */,
+				67001B406E6A4EDD8A5F93E6 /* AccountSettingsView.swift in Sources */,
+				C4E3A7DBF15F49A8A27A5908 /* AppearanceSettingsView.swift in Sources */,
+				0A5C560C56024967B5A6D0B7 /* DevicesSettingsView.swift in Sources */,
+				522CAE79347F41609F46A77A /* LanguageSettingsView.swift in Sources */,
+				C319747D400C46CBB12FE5F3 /* ProfileSettingsView.swift in Sources */,
+				8515A7E136F2450699D2193F /* ServerSettingsView.swift in Sources */,
+				DA1B1AF0C9B0454A9CA6A0B5 /* SettingsComponents.swift in Sources */,
+				4C71F86730094157A70C249B /* SettingsView.swift in Sources */,
+				9F51933C80554CDBBDB4696F /* ThemePackSettingsView.swift in Sources */,
+				F649EA596FD740F38E4149FF /* MinibotApp.swift in Sources */,
+				87DFBFAF56644180BD953CE8 /* RootView.swift in Sources */,
+				FBC2B14F1EAA4B519F8A0441 /* AppModel.swift in Sources */,
+				DCAA13ADBCAC43CC9896757B /* MiniAuthClient.swift in Sources */,
+				2F81A91A73714D6FBA991178 /* PreferencesStore.swift in Sources */,
+				3AA175ADCAFB4430BD1082DE /* AppTheme.swift in Sources */,
+				FE7BEE5E42894C69AFAC52C0 /* MainTabBar.swift in Sources */,
+				BB6267EEB17640989CD2453A /* ThemePacks.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		9ED65078DCAF4B92B15FA907 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		2E83429409084C1AAC664A1B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		348567E3DE424C189E3A34CA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MinibotApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.liuyidi.minibot.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7DC7631A75E240DFA73DEAA2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MinibotApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.liuyidi.minibot.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		896BA461D79548038C2800E9 /* Build configuration list for PBXProject "MinibotApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9ED65078DCAF4B92B15FA907 /* Debug */,
+				2E83429409084C1AAC664A1B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8FF2002B49EB4E8186D69A12 /* Build configuration list for PBXNativeTarget "MinibotApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				348567E3DE424C189E3A34CA /* Debug */,
+				7DC7631A75E240DFA73DEAA2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		E1554A01A8864B4ABF2E675C /* XCLocalSwiftPackageReference "../MinibotClient" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../MinibotClient;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		FDCDD004A8BD4FD38D571970 /* MinibotClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E1554A01A8864B4ABF2E675C /* XCLocalSwiftPackageReference "../MinibotClient" */;
+			productName = MinibotClient;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 2D34D612D1CF4879B1EF28F3 /* Project object */;
+}

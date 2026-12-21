@@ -76,7 +76,7 @@ shows it as coming soon rather than exposing a broken download link.
 
 ## Automated desktop publishing (recommended)
 
-Public desktop packages are the local-gateway app under `desktop/`.
+Public desktop packages are the local-gateway app under `apps/desktop/`.
 
 1. Merge the release commit to `main`, then run **Release** manually to create
    the shared `v<version>` tag.

@@ -12,7 +12,7 @@
 
 ---
 
-## Phase 1 — 合并 `desktop/scripts`（行为不变，减文件数）
+## Phase 1 — 合并 `apps/desktop/scripts`（行为不变，减文件数）
 
 目标：`signing/` 从 ~9 个 shell 收到 **3～4 个入口**，README 与 CI 引用同步更新。
 
@@ -38,7 +38,7 @@
 
 | 档位 | 触发 | macOS | 产物 | 发布 |
 |------|------|-------|------|------|
-| **Beta** | `workflow_dispatch`（channel=beta）或 push `main` 改 `desktop/**`（可选，需防抖） | ad-hoc 或仅 build `.app`，**不 import 证书、不公证** | workflow artifact，保留 7 天 | 无 GitHub Release / 无 OSS |
+| **Beta** | `workflow_dispatch`（channel=beta）或 push `main` 改 `apps/desktop/**`（可选，需防抖） | ad-hoc 或仅 build `.app`，**不 import 证书、不公证** | workflow artifact，保留 7 天 | 无 GitHub Release / 无 OSS |
 | **预发（RC）** | `workflow_dispatch`（channel=rc）或 tag `desktop-v*-*`（如 `-rc.1`、`-beta.1`） | Developer ID **签名**，`SKIP_NOTARIZE=1` 或异步公证 | artifact + 可选 **GitHub Pre-release** | 不同步 OSS manifest（或写 `prerelease: true`） |
 | **正式 Release** | tag `v*`（与现网一致） | 完整：`import` → sign → **notarize** → DMG | GitHub Release `desktop-v<version>` | 触发 `sync-oss-desktop` |
 
@@ -51,7 +51,7 @@
    - `SKIP_NOTARIZE=1` — rc 档跳过 `notarize-macos-app.sh`
    - `SKIP_APPLE_IMPORT=1` — beta 档跳过 `import-apple-certificate.sh`
 4. **并发与成本**：beta 可只打当前开发机 triple（如 `aarch64-apple-darwin` → 产物 `_arm64.dmg`），不全矩阵。
-5. **文档**：更新 `desktop/scripts/README.md`、`desktop/README.zh.md`、`docs/download-releases.md` 中的触发说明（当前仍写 tauri-action 签名的需一并修正）。
+5. **文档**：更新 `apps/desktop/scripts/README.md`、`apps/desktop/README.zh.md`、`docs/download-releases.md` 中的触发说明（当前仍写 tauri-action 签名的需一并修正）。
 
 ### 不在本轮范围
 

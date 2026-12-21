@@ -1,6 +1,6 @@
 name: Publish Desktop
 
-# Default desktop publisher: desktop/ + frozen minibot sidecar (PyInstaller onedir).
+# Default desktop publisher: apps/desktop/ + frozen minibot sidecar (PyInstaller onedir).
 # Trigger: unified Release tag v*, or manual workflow_dispatch.
 # GitHub Release tag stays desktop-v<version> so it does not collide with
 # the orchestration tag v* (client package).
@@ -68,7 +68,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             webui/package-lock.json
-            desktop/package-lock.json
+            apps/desktop/package-lock.json
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -78,7 +78,7 @@ jobs:
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: desktop/src-tauri -> target
+          workspaces: apps/desktop/src-tauri -> target
 
       - name: Setup uv / Python
         uses: astral-sh/setup-uv@v6
@@ -102,8 +102,8 @@ jobs:
       - name: Prepare sidecar for Tauri
         run: |
           set -euo pipefail
-          ./desktop/scripts/sidecar/prepare-sidecar.sh ${{ matrix.triple }}
-          dest="desktop/src-tauri/resources/minibot-sidecar"
+          ./apps/desktop/scripts/sidecar/prepare-sidecar.sh ${{ matrix.triple }}
+          dest="apps/desktop/src-tauri/resources/minibot-sidecar"
           ls -la "$dest"
           if [[ -f "$dest/minibot-sidecar.exe" || -f "$dest/minibot-sidecar" ]]; then
             echo "prepare-sidecar: launcher present"
@@ -121,7 +121,7 @@ jobs:
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-        run: ./desktop/scripts/signing/import-apple-certificate.sh
+        run: ./apps/desktop/scripts/signing/import-apple-certificate.sh
 
       - name: Build signed macOS release
         if: startsWith(matrix.platform, 'macos')
@@ -133,7 +133,7 @@ jobs:
           GITHUB_ACTIONS: true
           # Tauri/create-dmg skips Finder DMG layout when CI=true (--skip-jenkins).
           CI: false
-        run: ./desktop/scripts/signing/build-signed-macos.sh ${{ matrix.triple }}
+        run: ./apps/desktop/scripts/signing/build-signed-macos.sh ${{ matrix.triple }}
 
       - name: Publish macOS GitHub Release assets
         if: startsWith(matrix.platform, 'macos')
@@ -141,7 +141,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          version="$(node -p "require('./desktop/package.json').version")"
+          version="$(node -p "require('./apps/desktop/package.json').version")"
           tag="desktop-v${version}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" \
@@ -154,7 +154,7 @@ jobs:
           Installers are mirrored to OSS (\`downloads.liuyidi.me/minibot/releases.json\`)."
           fi
           shopt -s nullglob
-          assets=(desktop/src-tauri/target/release/bundle/dmg/*.dmg)
+          assets=(apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg)
           if [[ ${#assets[@]} -eq 0 ]]; then
             echo "No macOS .dmg artifacts found" >&2
             exit 1
@@ -166,7 +166,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.triple }}
-          path: desktop/src-tauri/target/release/bundle/dmg/
+          path: apps/desktop/src-tauri/target/release/bundle/dmg/
           if-no-files-found: error
 
       - name: Build and upload release
@@ -214,7 +214,7 @@ jobs:
       - name: Read release version
         id: release-version
         run: |
-          version="$(node -p "require('./desktop/package.json').version")"
+          version="$(node -p "require('./apps/desktop/package.json').version")"
           echo "value=$version" >> "$GITHUB_OUTPUT"
 
       - name: Send release notification to ServerlessShip

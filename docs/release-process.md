@@ -14,7 +14,7 @@ This document describes the current release flow for `minibot`.
 ## Versioning rules
 
 - Use one shared release version across WebUI, Desktop, backend, and shared packages.
-- Keep `webui/package.json`, `desktop/package.json`, `minibot/pyproject.toml`, and the other versioned files aligned.
+- Keep `webui/package.json`, `apps/desktop/package.json`, `minibot/pyproject.toml`, and the other versioned files aligned.
 - Keep the current release notes in `CHANGELOG.md` and `CHANGELOG.zh.md`.
 - Use `v<version>` tags for release orchestration, for example `v1.0.1`.
   Desktop GitHub Releases use `desktop-v<version>` so they do not collide
@@ -56,7 +56,7 @@ This document describes the current release flow for `minibot`.
 
 ### `Publish Desktop`
 
-- Builds the Tauri desktop app with a frozen local minibot sidecar (`desktop/`).
+- Builds the Tauri desktop app with a frozen local minibot sidecar (`apps/desktop/`).
 - Publishes GitHub Release `desktop-v<version>`.
 - Sends a release notification to ServerlessShip / Feishu.
 

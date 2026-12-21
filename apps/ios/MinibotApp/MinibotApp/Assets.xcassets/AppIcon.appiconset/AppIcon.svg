@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="surface" x1="144" y1="112" x2="880" y2="936" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#182235"/>
+      <stop offset="1" stop-color="#0C1320"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#surface)"/>
+  <rect x="40" y="40" width="944" height="944" fill="none" stroke="#7CEBCF" stroke-opacity="0.14" stroke-width="6"/>
+  <!-- Solid teal strokes (ImageMagick SVG does not paint gradient strokes reliably) -->
+  <path d="M348 640 V435 L512 589 L676 435 V640" fill="none" stroke="#5FE0C8" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M512 333 V380" fill="none" stroke="#8DF5D8" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="512" cy="305" r="35" fill="#8DF5D8"/>
+  <circle cx="512" cy="305" r="14" fill="#142034"/>
+  <circle cx="348" cy="640" r="19" fill="#D8FFF4"/>
+  <circle cx="676" cy="640" r="19" fill="#D8FFF4"/>
+</svg>

@@ -61,7 +61,7 @@ jobs:
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "value=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
           else
-            version="$(node -p "require('./desktop/package.json').version")"
+            version="$(node -p "require('./apps/desktop/package.json').version")"
             echo "value=desktop-v${version}" >> "$GITHUB_OUTPUT"
           fi
 
@@ -140,7 +140,7 @@ jobs:
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             tag="${{ inputs.tag }}"
           else
-            version="$(node -p "require('./desktop/package.json').version")"
+            version="$(node -p "require('./apps/desktop/package.json').version")"
             tag="desktop-v${version}"
           fi
           case "$tag" in

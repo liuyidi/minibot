@@ -10,7 +10,7 @@ Layout:
 ```text
 minibot/     # Python package (agent loop, channels, tools, API)
 webui/       # Vite React SPA (build → webui/dist)
-desktop/     # Desktop app (local gateway + sidecar)
+apps/        # Native shells: desktop / ios / android / harmony
 site/        # VitePress public site (liuyidi.me / minibot overview)
 docs-site/   # Fumadocs product handbook → https://liuyidi.me/minibot/docs/
 docs/        # Engineering notes (phases / plans); not the public handbook

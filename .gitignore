@@ -137,3 +137,8 @@ node_modules/
 
 # Eval harness run artifacts (keep cases/)
 minibot/evals/artifacts/
+# apps (native clients)
+apps/*/node_modules/
+apps/desktop/src-tauri/target/
+apps/ios/**/.build/
+apps/ios/**/DerivedData/

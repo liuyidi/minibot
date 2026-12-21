@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "webui/**"
-      - "desktop/**"
+      - "apps/desktop/**"
       - "minibot/**"
       - "packages/minibot-client/**"
       - "packages/minibot-cli/**"
@@ -19,7 +19,7 @@ on:
     branches: [main]
     paths:
       - "webui/**"
-      - "desktop/**"
+      - "apps/desktop/**"
       - "minibot/**"
       - "packages/minibot-client/**"
       - "packages/minibot-cli/**"
@@ -72,7 +72,7 @@ jobs:
           changelog_files=()
           for file in "${changed_files[@]}"; do
             case "$file" in
-              webui/package.json|webui/package-lock.json|desktop/package.json|desktop/package-lock.json|desktop/src-tauri/Cargo.toml|desktop/src-tauri/Cargo.lock|desktop/src-tauri/tauri.conf.json|minibot/pyproject.toml|minibot/src/minibot/__init__.py|packages/minibot-client/package.json|packages/minibot-cli/package.json)
+              webui/package.json|webui/package-lock.json|apps/desktop/package.json|apps/desktop/package-lock.json|apps/desktop/src-tauri/Cargo.toml|apps/desktop/src-tauri/Cargo.lock|apps/desktop/src-tauri/tauri.conf.json|minibot/pyproject.toml|minibot/src/minibot/__init__.py|packages/minibot-client/package.json|packages/minibot-cli/package.json)
                 version_files+=("$file")
                 ;;
               CHANGELOG.md|CHANGELOG.zh.md)

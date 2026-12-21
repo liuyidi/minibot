@@ -41,7 +41,7 @@
 ```text
 minibot/              # Python 包（Agent、API、频道、工具）
 webui/                # Vite + React SPA（构建 → webui/dist）
-desktop/              # 桌面端（本机 gateway + sidecar）
+apps/                 # 桌面 / iOS / Android / 鸿蒙客户端
 site/                 # VitePress 公开站（liuyidi.me / minibot 简介）
 Dockerfile.minibot    # Python 运行时镜像（WebUI 由 deploy/webui-dist 挂载）
 docs/                 # 设计与分阶段文档
