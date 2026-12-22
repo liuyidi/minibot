@@ -1,4 +1,4 @@
-# minibot FastAPI 迁移 — 可执行 Plan（v3.6）
+# minibot FastAPI 迁移 — 可执行 Plan（v3.7）
 
 > **落盘路径：** [`docs/minibot-fastapi-migration.md`](./minibot-fastapi-migration.md)
 > **范围锁定：** 在 `minibot/` **重写** WebUI/Gateway 后端（以 `nanobot/` 为行为参照，不长期 `import nanobot`）。
@@ -6,9 +6,10 @@
 > **v3.1–v3.4**：Dev UI 约定、学习优先、Composer UX backlog、Phase 1 主线锁定（见文末版本表）。
 > **v3.5（2026-07-26）**：插队完成 Phase 3a/3b/5/6a；MCP Insight UI（模板 + Invoke + pipeline）。
 > **v3.6（2026-07-26）**：**Checklist 重排**——已实现置顶；未实现按新优先级排序（见 [Phase checklist](#phase-checklist)）。
+> **v3.7（2026-12-13）**：新增 **学习深度轨**（评测 harness / 沙箱打穿证明 / durable run + async spawn），与 WebUI 表面轨并行；学习优先时可插队。
 > **配套：**
 > - 现状基线：[`minibot-current-status.md`](./status.md)
-> - Phase 短计划：见 §短计划清单 / `docs/phase-*.md`
+> - Phase 短计划：见 §短计划清单 / `docs/phases/`
 
 ---
 
@@ -327,10 +328,11 @@ flowchart TB
 - **能力先于体感：** Phase 1（工具 + security）定边界；Composer 定体感。**禁止**整段做完 P0–P2 再开工具
 - Composer 只允许**小插队**（半天级单项），不得改道成主线
 
-### 当前执行顺序（v3.6）
+### 当前执行顺序（v3.7）
 
 > **进度快照：** 0 → 1 → 1.5A → 3a → 3b → 5 → 6a → 4 → 2 → 6(registry/Anthropic/import) → **6.5 Fallback** ✅ → **平台多 slot / Auto 首可用** ✅（跨平台模型失败切换未接线，见 status §4.5）。
-> **下一主线：** Phase 8 收尾 / Composer 体感 → …；**Phase 7 `/v1` 降为最低（放最后）**。
+> **双轨：** **B1 WebUI 表面** 与 **L 学习深度** 可并行；学习优先时允许 L1→L2→L3 插队，不强制先清完 Composer。
+> **Phase 7 `/v1` 仍最低（放最后）。**
 
 ```text
 【已完成 ✅】
@@ -348,18 +350,23 @@ flowchart TB
   Phase 6.5 Fallback / Retry（toast + runtime stats）
   Phase 11 核心：HITL 审批（持久化 + REST / WS + Dev UI / WebUI）
 
-【未完成 · 推荐优先级 ↓】
+【未完成 · 学习深度轨（v3.7 · 可插队）】
+  L1 Phase 21  评测 harness ✅（phases/phase-21-eval-harness.md）
+  L2 Phase 22  沙箱打穿证明（骨架 ✅ 见 phases/phase-22-sandbox-pierce.md）← 下一学习刀
+  L3 Phase 23  durable run + async spawn（骨架 ✅；吞并原 Phase 2.5 主交付）
+
+【未完成 · 产品表面轨 ↓】
   ① Composer P0 小插队（复制 / 重试 / 队列…）+ API GET→POST 债（见 docs/plans/）
   ② Phase 8     media / commands / /model…（8.1/8.3 已部分完成）
-  ③ Phase 12    Long task / goal（需短计划）
+  ③ Phase 12    Long task / goal（需短计划；run 骨架归 L3）
   ④ Phase 13    Session 导出/导入
-  ⑤ Phase 2.5   async subagent（依赖 Phase 2）
+  ⑤ Phase 2.5   → 由 L3 / Phase 23.A 交付（checklist 仍保留勾选项）
   ⑥ Phase 9     正式切换 / legacy deprecated
   ⑦ Phase 14+ / Next.js / 对标 15–20
   ⑧ Phase 7     /v1 chat completions  ← **最低，放最后**
 ```
 
-**决策依据：** 产品对话 / WebUI 对齐优先；OpenAI `/v1` 对外脚本入口价值有，但当前无急用，**排到全部产品主线之后**。
+**决策依据：** 产品对话 / WebUI 对齐仍重要；**评测 / 沙箱证明 / 会话≠执行** 对「学习优先」与可讲清架构收益更高，故单列深度轨。OpenAI `/v1` 无急用，仍放最后。
 
 ### 已落地
 
@@ -649,7 +656,7 @@ WS/REST/CLI → (Bus?) → AgentLoop(with session lock) → AgentRunner → Prov
 
 **目标：** 后台 `spawn`：先返回「已启动」，子 agent 跑完后 inject 主 session；并发上限 + 状态机。  
 **前置：** Phase 1.5A ✅ + 建议 Phase 2 流式已有（子树 running 更有体感，非硬依赖）  
-**短计划：** 开工前扩 [`phase-1.5-subagent.md`](./phases/phase-1.5-subagent.md) 的 1.5B 节
+**短计划 / 归并：** v3.7 起主交付归入学习深度轨 **Phase 23.A**，见 [`phases/phase-23-durable-run.md`](./phases/phase-23-durable-run.md)；细节仍可扩 [`phase-1.5-subagent.md`](./phases/phase-1.5-subagent.md) 的 1.5B 节。
 
 | 子步骤 | 改什么 |
 |--------|--------|
@@ -925,7 +932,8 @@ WS/REST/CLI → (Bus?) → AgentLoop(with session lock) → AgentRunner → Prov
 
 **目标：** 跨 turn 的长目标追踪（"帮我完成这个 feature"）。
 **MSV=12**
-**⚠️ 独立短计划：** `phase-12-long-goal.md`（待写）
+**⚠️ 独立短计划：** `phase-12-long-goal.md`（待写）  
+**分层：** `run_id` / 执行终态等 **会话≠执行** 骨架由学习深度轨 **Phase 23.B** 先做（[`phase-23-durable-run.md`](./phases/phase-23-durable-run.md)）；本 Phase 专注 goal 状态机与 UX。
 
 | 子步骤 | 改什么 | 模块影响 |
 |--------|--------|----------|
@@ -1094,7 +1102,10 @@ minibot/src/minibot/
 | `phase-2-streaming.md` | ✅ | 流式 + reasoning + Stop；Bus 中心 |
 | `phase-4-cron.md` | ✅ | Cron + Automations MVP |
 | [`human-in-the-loop.md`](./human-in-the-loop.md) | ✅ Phase 11 核心实现与合同 | 后续策略配置扩展时更新 |
-| `phase-12-long-goal.md` | ❗ 待写 | 开工 Phase 12 前必须 |
+| [`phase-21-eval-harness.md`](./phases/phase-21-eval-harness.md) | 📝 方案已立 | **学习深度轨 L1**；开工即按此短计划 |
+| [`phase-22-sandbox-pierce.md`](./phases/phase-22-sandbox-pierce.md) | 📝 骨架 | 学习深度轨 L2；建议 L1 后 |
+| [`phase-23-durable-run.md`](./phases/phase-23-durable-run.md) | 📝 骨架 | 学习深度轨 L3；含原 Phase 2.5 |
+| `phase-12-long-goal.md` | ❗ 待写 | 开工 Phase 12 前必须；run 骨架见 Phase 23.B |
 | `phase-14-multi-user.md` | ⏳ 独立评估 | Phase 13 完成后决策是否启动 |
 
 ---
@@ -1139,6 +1150,15 @@ minibot/src/minibot/
 
 ### B. 未实现（按推荐优先级 ↓）
 
+#### B0. 学习深度轨（v3.7 · 可与 B1 并行 / 学习优先时插队）
+
+> 详单：[`phases/phase-21-eval-harness.md`](./phases/phase-21-eval-harness.md)、[`phases/phase-22-sandbox-pierce.md`](./phases/phase-22-sandbox-pierce.md)、[`phases/phase-23-durable-run.md`](./phases/phase-23-durable-run.md)  
+> 原则：**证明行为与隔离**，不为追平 OpenClaw 功能百分比。
+
+- [x] **L1 Phase 21**：Agent 评测 harness（mock 题集 + rule/trajectory judge + 报告 + Dev UI）✅
+- [ ] **L2 Phase 22**：沙箱打穿证明（攻击清单 × local/bwrap/e2b 对照表）
+- [ ] **L3 Phase 23**：durable run + async spawn（23.A = 原 Phase 2.5；23.B = session≠run 最小骨架）
+
 #### B1. 下一主线（WebUI 表面优先 · 2026-08-06）
 
 > 详单：[`notes/webui-surface-priority.md`](./notes/webui-surface-priority.md)  
@@ -1171,7 +1191,7 @@ minibot/src/minibot/
 - [x] **⑨ Phase 11（核心）**：工具权限确认 【MSV=11】；全局策略配置待补
 - [ ] **⑩ Phase 12**：Long task / Sustained goal 【MSV=12】❗需短计划
 - [ ] **⑪ Phase 13**：Session 导出/导入 【MSV=13】
-- [ ] **⑫ Phase 2.5**：async subagent（方案 B）【MSV=2.5】（依赖 Phase 2）
+- [ ] **⑫ Phase 2.5**：async subagent（方案 B）【MSV=2.5】→ 由 **L3 / Phase 23.A** 交付（依赖 Phase 2 ✅）
 - [ ] **⑬ Phase 9**：文档切换、legacy WebUI 路径 deprecated、Desktop follow-up 【MSV=9】
 
 #### B4. 最低优先级
@@ -1192,11 +1212,14 @@ minibot/src/minibot/
 
 ## 执行方式建议
 
-- **当前下一刀（2026-08-06 重排）：** **WebUI 表面优先** — Automations 合同 → Skills 详情 → Knowledge 期望 → 默认权限 → 附件扩面 → Composer/API 债 / Phase 8 余量。详见 [`notes/webui-surface-priority.md`](./notes/webui-surface-priority.md)。**Phase 7 `/v1` 最低。** Phase 10 `observability.html` 已取消。
+- **当前下一刀（2026-12-13 / v3.7）：**
+  - **学习优先插队：** L1 评测 harness ✅ → **L2 沙箱打穿** → L3 durable run / async spawn。
+  - **产品表面轨（仍有效）：** WebUI 表面 — Knowledge 期望 → 默认权限 → 附件扩面 → Composer/API 债 / Phase 8 余量。详见 [`notes/webui-surface-priority.md`](./notes/webui-surface-priority.md)。
+  - **Phase 7 `/v1` 最低。** Phase 10 `observability.html` 已取消。
 - **Dev UI 框架：** 主线仍静态 HTML；Next.js 见延期计划，**优先级最低**
 - **学习优先**：阶段目标先问「理解了什么」，再问「功能齐了没有」
 - **Subagent-Driven**：一 Phase 一子代理，阶段末人工验收
-- **强制短计划门槛**：Phase 2 / 11 / 12 开工前必须先出短计划；短计划须含 **正常 UI + 异常 UI**
+- **强制短计划门槛**：Phase 2 / 11 / 12 / **21 / 22 / 23** 开工前必须先出短计划；短计划须含 **正常 UI + 异常 UI**（21–23 已有草案）
 - **MSV 门票**：切 webui 默认后端到 minibot 至少 **MSV=2（流式）+ MSV=6（多 provider，含 6a+余量）**；MSV=4（cron）后可称「和 nanobot WebUI 对等」；MSV=9 正式切换
 - **勾状态**：每完成一子步骤在 checklist 打 ✅，并跑 `cd minibot && pytest`
 - **Insight UI 必验**：阶段末演示 happy path **与** 异常对照；只绿不红 = 未完成
@@ -1204,15 +1227,15 @@ minibot/src/minibot/
 
 ---
 
-## 版本差异一览（现行 = v3.6）
+## 版本差异一览（现行 = v3.7）
 
-| 维度 | v3.4 | v3.5 | **v3.6（本文件）** |
-|------|------|------|-------------------|
-| 主线 | Phase 1 工具 | 插队 3a→3b→5→6a | **Checklist：已完成置顶；未完成重排优先** |
-| 下一刀 | Phase 1 | Phase 4（MCP 完成后） | **Phase 6 余量 → 2 流式** |
-| 流式 | 后置 | 后置 | **提到 6 余量之后（仍需短计划）** |
-| Langfuse | 未做 | 软依赖旁路 | **Phase 10 旁路 ✅；observability.html 取消（2026-08-05）** |
-| Checklist 结构 | 按编号混排 | 同左 | **A 已实现 / B 未实现（①…⑭）** |
-| 下一刀（现行） | — | — | **WebUI 表面优先**（Automations/Skills/权限/附件 → Composer；Phase 7 放最后） |
+| 维度 | v3.6 | **v3.7（本文件）** |
+|------|------|-------------------|
+| 主线 | Checklist 已完成置顶；WebUI 表面优先 | **双轨：B1 产品表面 + B0 学习深度** |
+| 学习深度 | 未单列 | **L1 评测 / L2 沙箱打穿 / L3 durable run+async spawn** |
+| 下一刀（学习） | — | **Phase 21 评测 harness** |
+| 下一刀（产品） | WebUI 表面优先 | 同左（可与学习轨并行） |
+| Phase 2.5 | 独立未实现项 | **归入 Phase 23.A 交付** |
+| Phase 7 | 最低 | 仍最低 |
 
-> 更早版本以 git 历史为准；**v3.6 为唯一现行版本**（后补：取消 observability.html）。
+> 更早版本以 git 历史为准；**v3.7 为唯一现行版本**。

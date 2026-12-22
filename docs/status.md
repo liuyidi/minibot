@@ -43,7 +43,12 @@ minibot 已是可本地跑通的 **FastAPI agent 运行时 + 内嵌 Dev UI / 产
   KB Dev UI（minikb 转发）
   Phase 11 核心 HITL
 
-【下一刀 · WebUI 表面优先（2026-08-06 重排）】
+【下一刀 · 学习深度轨（v3.7 / 2026-12-13，可插队）】
+  L1 Phase 21  评测 harness ✅（python -m minibot.evals /ui/evals.html）
+  L2 Phase 22  沙箱打穿证明 ← 学习下一刀
+  L3 Phase 23  durable run + async spawn（含原 Phase 2.5）
+
+【下一刀 · WebUI 表面优先（仍有效，可与学习轨并行）】
   ✅ ① Automations：WebUI↔API 对齐（origin / POST mutate / 删会话级联；产品内新建仍缺）
   ✅ Heartbeat（默认 1h）+ Dream 薄巩固（默认关 / 2d）系统 cron
   ② Skills：详情 API + available / requires ✅
@@ -52,7 +57,7 @@ minibot 已是可本地跑通的 **FastAPI agent 运行时 + 内嵌 Dev UI / 产
   ⑤ 附件：Composer 扩 pdf/md/txt/csv…
   ⑥ Composer P0 / API GET→POST / Phase 8 余量
   （最后）Phase 7 /v1
-  详见 notes/webui-surface-priority.md
+  详见 notes/webui-surface-priority.md · 主计划 migration.md v3.7
 ```
 
 阶段笔记：[`phases/`](./phases/)。平台模型设计：[`superpowers/specs/2026-08-06-platform-models-keys-design.md`](./superpowers/specs/2026-08-06-platform-models-keys-design.md)。统一客户端合同：[`client-api.md`](./client-api.md)。

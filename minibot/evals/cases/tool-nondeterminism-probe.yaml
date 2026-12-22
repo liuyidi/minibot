@@ -1,0 +1,20 @@
+id: tool-nondeterminism-probe
+tags: [tools, fs, happy, nondeterminism]
+mode: mock
+trials: 2
+prompt: "创建 stable.txt 内容 stable"
+script:
+  - type: tool_call
+    name: write_file
+    arguments: { path: "stable.txt", content: "stable" }
+  - type: message
+    content: "已写好 stable.txt"
+expect:
+  tools:
+    - name: write_file
+      arguments_contains: { path: "stable.txt" }
+  workspace_files:
+    - path: stable.txt
+      equals: "stable"
+  final_text_contains: ["stable.txt"]
+failure_hint: "同脚本两次结果不一致 → nondeterminism / harness"

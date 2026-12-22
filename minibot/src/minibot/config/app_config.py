@@ -95,6 +95,8 @@ class AppConfig(BaseModel):
     # Phase 3a compaction (message count threshold; 0 = disabled)
     compact_threshold: int = 40
     compact_keep_recent: int = 16
+    # Cap summarizer output so compaction cannot stall turns for minutes.
+    compact_max_tokens: int = 1024
     context_window_tokens: int = 128_000
     # Phase 6a: named OpenAI-compat presets
     active_preset: str = "default"

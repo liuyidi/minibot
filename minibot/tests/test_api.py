@@ -70,6 +70,10 @@ def test_devui_served(client: TestClient) -> None:
     assert trace.status_code == 200
     assert "Agent Trace" in trace.text
 
+    evals_page = client.get("/ui/evals.html")
+    assert evals_page.status_code == 200
+    assert "Evals" in evals_page.text
+
     files_page = client.get("/ui/session-files.html")
     assert files_page.status_code == 200
     assert "Session Files" in files_page.text
@@ -77,6 +81,7 @@ def test_devui_served(client: TestClient) -> None:
     common = client.get("/ui/common.js")
     assert common.status_code == 200
     assert "publishTrace" in common.text
+    assert "evals.html" in common.text
     assert "DEV_NAV" in common.text
     assert "race.html" in common.text
     assert "Session Files" in common.text
@@ -157,6 +162,22 @@ def test_status_json_payload(client: TestClient, monkeypatch: pytest.MonkeyPatch
     assert any(item["key"] == "core_runtime" for item in body["components"])
     assert any(item["key"] == "observability" for item in body["components"])
     assert body["generated_at"]
+
+
+def test_dev_evals_api(client: TestClient, auth_headers: dict[str, str]) -> None:
+    catalog = client.get("/api/dev/evals", headers=auth_headers)
+    assert catalog.status_code == 200
+    body = catalog.json()
+    assert isinstance(body.get("cases"), list)
+    assert any(c.get("id") == "tool-write-hello" for c in body["cases"])
+    assert "hint" in body
+
+    run = client.post("/api/dev/evals/run?case_id=tool-write-hello", headers=auth_headers)
+    assert run.status_code == 200
+    report = run.json()
+    assert report["ok"] is True
+    assert report["total"] == 1
+    assert report["cases"][0]["case_id"] == "tool-write-hello"
 
 
 def test_dev_session_files_api(client: TestClient, auth_headers: dict[str, str]) -> None:

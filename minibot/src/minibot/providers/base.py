@@ -71,6 +71,7 @@ class LLMProvider(ABC):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         raise NotImplementedError
 
@@ -81,6 +82,7 @@ class LLMProvider(ABC):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         """Default: one-shot ``chat`` then emit synthetic deltas + StreamEnd."""
         response = await self.chat(
@@ -88,6 +90,7 @@ class LLMProvider(ABC):
             tools=tools,
             model=model,
             temperature=temperature,
+            max_tokens=max_tokens,
         )
         if response.reasoning:
             yield ReasoningDelta(text=response.reasoning)

@@ -82,6 +82,7 @@ class AgentLoop:
         self._last_turns: list[dict[str, Any]] = []
         self._entry_counts: dict[str, int] = {k: 0 for k in _ENTRY_KEYS}
         self._compaction_log: list[dict[str, Any]] = []
+        self._compact_tasks: set[asyncio.Task[Any]] = set()
         self._last_langfuse_trace_id: dict[str, str] = {}
         self._abort: dict[str, asyncio.Event] = {}
 
@@ -382,7 +383,7 @@ class AgentLoop:
                 self._save_pending_approval(approval.session_id, result)
                 tail = result.messages[len(approval.continuation_messages) :]
                 self.sessions.append_messages(approval.session_id, tail or tool_messages)
-                await self.compact_if_needed(approval.session_id)
+                self.schedule_compact_if_needed(approval.session_id)
             finally:
                 reset_workspace(ws_token)
 
@@ -633,7 +634,7 @@ class AgentLoop:
                 session_id,
                 new_tail if new_tail else [stored_user, {"role": "assistant", "content": result.content}],
             )
-            await self.compact_if_needed(session_id)
+            self.schedule_compact_if_needed(session_id)
             return result
 
         result = await self.runner.run(
@@ -657,7 +658,7 @@ class AgentLoop:
             session_id,
             new_tail if new_tail else [stored_user, {"role": "assistant", "content": result.content}],
         )
-        await self.compact_if_needed(session_id)
+        self.schedule_compact_if_needed(session_id)
         return result
 
     async def _handle_compact_command(self, session_id: str) -> AgentRunResult:
@@ -702,6 +703,43 @@ class AgentLoop:
             streamed_answer=False,
         )
 
+    def schedule_compact_if_needed(self, session_id: str) -> None:
+        """Queue auto-compaction without blocking the current turn.
+
+        The task re-acquires the per-session lock so it does not race
+        ``handle_turn`` / ``apply_compaction``. Manual ``/compact`` still
+        awaits ``compact_if_needed(..., force=True)`` directly.
+        """
+        task = asyncio.create_task(
+            self._run_scheduled_compact(session_id),
+            name=f"minibot-compact-{session_id[:12]}",
+        )
+        self._compact_tasks.add(task)
+        task.add_done_callback(self._on_compact_task_done)
+
+    def _on_compact_task_done(self, task: asyncio.Task[Any]) -> None:
+        self._compact_tasks.discard(task)
+        if task.cancelled():
+            return
+        exc = task.exception()
+        if exc is not None:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "background compaction failed",
+                exc_info=exc,
+            )
+
+    async def _run_scheduled_compact(self, session_id: str) -> None:
+        async with self.session_lock(session_id):
+            await self.compact_if_needed(session_id, force=False)
+
+    async def drain_compactions(self) -> None:
+        """Await pending background compaction tasks (tests / shutdown)."""
+        while self._compact_tasks:
+            pending = list(self._compact_tasks)
+            await asyncio.gather(*pending, return_exceptions=True)
+
     async def compact_if_needed(
         self,
         session_id: str,
@@ -713,6 +751,9 @@ class AgentLoop:
 
         threshold = int(getattr(self.config, "compact_threshold", 0) or 0)
         configured_keep = max(2, int(getattr(self.config, "compact_keep_recent", 16) or 16))
+        compact_max_tokens = int(getattr(self.config, "compact_max_tokens", 1024) or 1024)
+        if compact_max_tokens <= 0:
+            compact_max_tokens = 1024
         if not force and threshold <= 0:
             return None
         session = self.sessions.get(session_id)
@@ -779,14 +820,21 @@ class AgentLoop:
                 as_type="generation",
                 name="compaction",
                 model=self._chat_model(),
-                input={"message_count": len(old), "before": before, "keep": keep, "forced": force},
-                model_parameters={"temperature": 0.0},
+                input={
+                    "message_count": len(old),
+                    "before": before,
+                    "keep": keep,
+                    "forced": force,
+                    "max_tokens": compact_max_tokens,
+                },
+                model_parameters={"temperature": 0.0, "max_tokens": compact_max_tokens},
             ) as gen:
                 response = await self.runner.provider.chat(
                     compact_messages,
                     tools=None,
                     model=self._chat_model(),
                     temperature=0.0,
+                    max_tokens=compact_max_tokens,
                 )
                 piece = (response.content or "").strip() or "(empty summary)"
                 gen.update(
@@ -831,6 +879,7 @@ class AgentLoop:
         ][:10]
         info["compact_threshold"] = getattr(self.config, "compact_threshold", 0)
         info["compact_keep_recent"] = getattr(self.config, "compact_keep_recent", 0)
+        info["compact_max_tokens"] = getattr(self.config, "compact_max_tokens", 1024)
         return info
 
     def last_langfuse_trace_id(self, session_id: str) -> str | None:

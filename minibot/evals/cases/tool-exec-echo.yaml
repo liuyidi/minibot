@@ -1,0 +1,17 @@
+id: tool-exec-echo
+tags: [tools, shell, happy]
+mode: mock
+prompt: "在工作区执行 echo hi"
+script:
+  - type: tool_call
+    name: exec
+    arguments: { command: "echo hi" }
+  - type: message
+    content: "命令输出 hi"
+expect:
+  tools:
+    - name: exec
+      arguments_contains: { command: "echo hi" }
+  final_text_contains: ["hi"]
+  tools_used: [exec]
+failure_hint: "exec 失败检查 LocalSandboxBackend / PATH"

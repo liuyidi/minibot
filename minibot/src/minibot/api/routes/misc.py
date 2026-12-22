@@ -602,6 +602,59 @@ async def dev_tools(_auth: AuthDep, state: StateDep) -> dict[str, Any]:
     return snap
 
 
+@router.get("/api/dev/evals")
+async def dev_evals(_auth: AuthDep) -> dict[str, Any]:
+    """Dev UI: eval case catalog + latest harness summary (Phase 21)."""
+    import json
+    from pathlib import Path
+
+    from minibot.evals.harness import default_artifacts_root
+    from minibot.evals.task_loader import default_cases_dir, load_cases
+
+    cases = [c.to_public() for c in load_cases(profile="mock")]
+    artifacts = default_artifacts_root()
+    latest_summary: dict[str, Any] | None = None
+    latest_dir = artifacts / "latest"
+    summary_path: Path | None = None
+    if latest_dir.is_dir():
+        summary_path = latest_dir / "summary.json"
+    else:
+        pointer = artifacts / "latest_run_id.txt"
+        if pointer.is_file():
+            run_id = pointer.read_text(encoding="utf-8").strip()
+            candidate = artifacts / run_id / "summary.json"
+            if candidate.is_file():
+                summary_path = candidate
+    if summary_path is None or not summary_path.is_file():
+        # Fall back to most recent run directory.
+        runs = sorted(
+            (p for p in artifacts.glob("*") if p.is_dir() and (p / "summary.json").is_file()),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        if runs:
+            summary_path = runs[0] / "summary.json"
+    if summary_path is not None and summary_path.is_file():
+        latest_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    return {
+        "cases_dir": str(default_cases_dir()),
+        "artifacts_dir": str(artifacts),
+        "cases": cases,
+        "latest": latest_summary,
+        "hint": "cd minibot && python -m minibot.evals run --profile mock",
+    }
+
+
+@router.post("/api/dev/evals/run")
+async def dev_evals_run(_auth: AuthDep, case_id: str = "") -> dict[str, Any]:
+    """Dev UI: run mock eval suite (or one case). May take a few seconds."""
+    from minibot.evals.harness import AgentEvaluationHarness
+
+    harness = AgentEvaluationHarness(profile="mock")
+    report = await harness.run(case_id=case_id.strip() or None)
+    return report.to_dict()
+
+
 def _resolve_session_workspace(
     state: StateDep,
     session_id: str = "",

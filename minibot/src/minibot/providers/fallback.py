@@ -138,6 +138,7 @@ class FallbackProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         last_error: LLMResponse | None = None
         for i, slot in enumerate(self.slots):
@@ -149,6 +150,7 @@ class FallbackProvider(LLMProvider):
                     tools=tools,
                     model=use_model,
                     temperature=temperature,
+                    max_tokens=max_tokens,
                 )
             except Exception as exc:  # noqa: BLE001
                 if not is_failover_exception(exc) or i >= len(self.slots) - 1:
@@ -184,6 +186,7 @@ class FallbackProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         for i, slot in enumerate(self.slots):
             self.stats.attempts += 1
@@ -195,6 +198,7 @@ class FallbackProvider(LLMProvider):
                     tools=tools,
                     model=use_model,
                     temperature=temperature,
+                    max_tokens=max_tokens,
                 ):
                     if (
                         isinstance(ev, StreamEnd)

@@ -90,6 +90,7 @@ class OpenAICompatProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         if not self.api_key:
             return LLMResponse(
@@ -103,6 +104,8 @@ class OpenAICompatProvider(LLMProvider):
         payload: dict[str, Any] = {"model": model, "messages": messages}
         if temperature is not None:
             payload["temperature"] = temperature
+        if max_tokens is not None:
+            payload["max_tokens"] = max_tokens
         if tools:
             payload["tools"] = tools
 
@@ -145,6 +148,7 @@ class OpenAICompatProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         if not self.api_key:
             yield StreamEnd(
@@ -159,6 +163,8 @@ class OpenAICompatProvider(LLMProvider):
         payload: dict[str, Any] = {"model": model, "messages": messages, "stream": True}
         if temperature is not None:
             payload["temperature"] = temperature
+        if max_tokens is not None:
+            payload["max_tokens"] = max_tokens
         if tools:
             payload["tools"] = tools
         payload["stream_options"] = {"include_usage": True}

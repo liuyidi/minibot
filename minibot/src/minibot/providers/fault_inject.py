@@ -182,6 +182,7 @@ class FaultInjectingProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         mode = self.controller.consume()
         if mode is not None:
@@ -193,6 +194,7 @@ class FaultInjectingProvider(LLMProvider):
             tools=tools,
             model=model,
             temperature=temperature,
+            max_tokens=max_tokens,
         )
 
     async def chat_stream(
@@ -202,6 +204,7 @@ class FaultInjectingProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         mode = self.controller.consume()
         if mode is not None:
@@ -219,6 +222,7 @@ class FaultInjectingProvider(LLMProvider):
             tools=tools,
             model=model,
             temperature=temperature,
+            max_tokens=max_tokens,
         ):
             yield ev
 
@@ -235,10 +239,10 @@ async def simulate_fallback_chain(
     from minibot.providers.fallback import FallbackProvider, FallbackStats, ProviderSlot
 
     class _Primary(LLMProvider):
-        async def chat(self, messages, *, tools=None, model, temperature=None):  # noqa: ANN001
+        async def chat(self, messages, *, tools=None, model, temperature=None, max_tokens=None):  # noqa: ANN001
             return raise_or_soft_for_mode(mode)
 
-        async def chat_stream(self, messages, *, tools=None, model, temperature=None):  # noqa: ANN001
+        async def chat_stream(self, messages, *, tools=None, model, temperature=None, max_tokens=None):  # noqa: ANN001
             if mode == "soft_error":
                 yield StreamEnd(
                     finish_reason="error",
@@ -250,10 +254,10 @@ async def simulate_fallback_chain(
                 yield StreamEnd()
 
     class _Backup(LLMProvider):
-        async def chat(self, messages, *, tools=None, model, temperature=None):  # noqa: ANN001
+        async def chat(self, messages, *, tools=None, model, temperature=None, max_tokens=None):  # noqa: ANN001
             return LLMResponse(content=f"backup ok after {mode}", finish_reason="stop")
 
-        async def chat_stream(self, messages, *, tools=None, model, temperature=None):  # noqa: ANN001
+        async def chat_stream(self, messages, *, tools=None, model, temperature=None, max_tokens=None):  # noqa: ANN001
             from minibot.providers.base import TextDelta
 
             yield TextDelta(text=f"backup ok after {mode}")

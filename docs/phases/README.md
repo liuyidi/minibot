@@ -14,3 +14,7 @@
 | 6 providers | [phase-6-providers.md](./phase-6-providers.md) | ✅ |
 | 6.5 fallback | [phase-6.5-fallback.md](./phase-6.5-fallback.md) | ✅ |
 | 8.1 media / file-preview | [phase-8.1-media.md](./phase-8.1-media.md) | ✅ |
+| 10 langfuse | [phase-10-langfuse.md](./phase-10-langfuse.md) | ✅ |
+| **21 评测 harness（学习 L1）** | [phase-21-eval-harness.md](./phase-21-eval-harness.md) | ✅ MVP |
+| **22 沙箱打穿（学习 L2）** | [phase-22-sandbox-pierce.md](./phase-22-sandbox-pierce.md) | 📝 骨架 |
+| **23 durable run + async spawn（学习 L3）** | [phase-23-durable-run.md](./phase-23-durable-run.md) | 📝 骨架 |

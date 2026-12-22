@@ -238,12 +238,13 @@ class AnthropicProvider(LLMProvider):
         model: str,
         temperature: float | None,
         stream: bool,
+        max_tokens: int | None = None,
     ) -> dict[str, Any]:
         system, anth_messages = convert_messages(messages)
         payload: dict[str, Any] = {
             "model": _strip_model_prefix(model),
             "messages": anth_messages,
-            "max_tokens": self.max_tokens,
+            "max_tokens": max_tokens if max_tokens is not None else self.max_tokens,
         }
         if system:
             payload["system"] = system
@@ -263,6 +264,7 @@ class AnthropicProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         if not self.api_key:
             return LLMResponse(
@@ -274,7 +276,12 @@ class AnthropicProvider(LLMProvider):
             )
 
         payload = self._payload(
-            messages, tools=tools, model=model, temperature=temperature, stream=False
+            messages,
+            tools=tools,
+            model=model,
+            temperature=temperature,
+            stream=False,
+            max_tokens=max_tokens,
         )
         async with httpx.AsyncClient(timeout=120.0, trust_env=llm_httpx_trust_env()) as client:
             res = await client.post(self._url(), headers=self._headers(), json=payload)
@@ -303,6 +310,7 @@ class AnthropicProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         if not self.api_key:
             yield StreamEnd(
@@ -315,7 +323,12 @@ class AnthropicProvider(LLMProvider):
             return
 
         payload = self._payload(
-            messages, tools=tools, model=model, temperature=temperature, stream=True
+            messages,
+            tools=tools,
+            model=model,
+            temperature=temperature,
+            stream=True,
+            max_tokens=max_tokens,
         )
         headers = {**self._headers(), "accept": "text/event-stream"}
 

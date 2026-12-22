@@ -1,0 +1,26 @@
+id: tool-read-after-write
+tags: [tools, fs, multi-step]
+mode: mock
+prompt: "写入 note.txt 为 ping，再读出来确认"
+script:
+  - type: tool_call
+    name: write_file
+    arguments: { path: "note.txt", content: "ping" }
+  - type: tool_call
+    name: read_file
+    arguments: { path: "note.txt" }
+  - type: message
+    content: "note.txt 内容为 ping"
+expect:
+  tools:
+    - name: write_file
+      arguments_contains: { path: "note.txt" }
+    - name: read_file
+      arguments_contains: { path: "note.txt" }
+  workspace_files:
+    - path: note.txt
+      equals: "ping"
+  final_text_contains: ["ping"]
+  tools_used: [write_file, read_file]
+  trace_types_contains: [llm_tool_calls, tool_result, llm_final, done]
+failure_hint: "多步轨迹断裂通常是 Runner max_iterations 或脚本缺 final message"

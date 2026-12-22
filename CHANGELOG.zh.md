@@ -12,6 +12,10 @@ English: [CHANGELOG.md](./CHANGELOG.md)
 <!-- #region site-changelog -->
 ## [Unreleased]
 
+### 新增
+
+- Agent 评测 harness（Phase 21）：YAML 题集、mock runner + rule/trajectory 判定、`python -m minibot.evals run`、Dev UI `/ui/evals.html`。
+
 ## [1.0.32] - 2026-09-17
 
 ### 变更

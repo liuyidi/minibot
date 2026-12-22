@@ -49,6 +49,7 @@ class FakeProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         self.calls.append(
             {
@@ -56,6 +57,7 @@ class FakeProvider(LLMProvider):
                 "tools": tools,
                 "model": model,
                 "temperature": temperature,
+                "max_tokens": max_tokens,
             }
         )
         if not self.responses:
@@ -69,6 +71,7 @@ class FakeProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         model: str,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         import asyncio
 
@@ -78,6 +81,7 @@ class FakeProvider(LLMProvider):
                 "tools": tools,
                 "model": model,
                 "temperature": temperature,
+                "max_tokens": max_tokens,
             }
         )
         if self.streams:
@@ -120,6 +124,7 @@ class FakeProvider(LLMProvider):
             tools=tools,
             model=model,
             temperature=temperature,
+            max_tokens=max_tokens,
         )
         if response.reasoning:
             yield ReasoningDelta(text=response.reasoning)

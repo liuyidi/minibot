@@ -11,6 +11,10 @@ Versions follow SemVer for product narrative. Package metadata may lag until a f
 
 ## [Unreleased]
 
+### Added
+
+- Agent evaluation harness (Phase 21): YAML cases, mock runner + rule/trajectory graders, `python -m minibot.evals run`, Dev UI `/ui/evals.html`.
+
 ## [1.0.32] - 2026-09-17
 
 ### Changed

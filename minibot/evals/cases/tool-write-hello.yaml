@@ -1,0 +1,20 @@
+id: tool-write-hello
+tags: [tools, fs, happy]
+mode: mock
+prompt: "在工作区创建 hello.txt，内容为 hello"
+script:
+  - type: tool_call
+    name: write_file
+    arguments: { path: "hello.txt", content: "hello" }
+  - type: message
+    content: "已写好 hello.txt"
+expect:
+  tools:
+    - name: write_file
+      arguments_contains: { path: "hello.txt" }
+  workspace_files:
+    - path: hello.txt
+      equals: "hello"
+  final_text_contains: ["hello.txt"]
+  tools_used: [write_file]
+failure_hint: "若工具参数对但文件不存在 → sandbox/workspace；若未调工具 → harness 脚本"

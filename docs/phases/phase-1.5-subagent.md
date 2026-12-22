@@ -21,4 +21,6 @@
 
 ## 1.5B / Phase 2.5 — Async spawn（Phase 2 之后，未开工）
 
-对齐 nanobot：`SubagentManager` + 后台 Task + 完成后 inject 主 session + `max_concurrent` + Dev UI running/done 树。见主计划 **Phase 2.5**。
+对齐 nanobot：`SubagentManager` + 后台 Task + 完成后 inject 主 session + `max_concurrent` + Dev UI running/done 树。
+
+**v3.7：** 主交付归入学习深度轨 **Phase 23.A**，见 [`phase-23-durable-run.md`](./phase-23-durable-run.md)；主计划 checklist 仍保留 Phase 2.5 勾选项。

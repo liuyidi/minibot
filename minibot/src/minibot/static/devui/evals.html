@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>minibot Evals</title>
+  <script src="./common.js?v=evals1"></script>
+  <style>
+    :root, html[data-theme="dark"] {
+      --bg: #0f1115; --panel: #171a21; --border: #2a3140; --text: #e8ecf4;
+      --muted: #8b95a8; --accent: #5b8def; --ok: #3ecf8e; --warn: #e6b84d;
+      --err: #e35d6a; --btn: #222833; --hover: #1c2230;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6fa; --panel: #fff; --border: #d8dee8; --text: #1a2030;
+      --muted: #667085; --accent: #3b6fd8; --ok: #1a9f63; --warn: #b8860b;
+      --err: #c93c4a; --btn: #eef2f8; --hover: #eef2f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: grid; grid-template-rows: auto 1fr;
+    }
+    header {
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+      padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--panel);
+    }
+    header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    header a, button {
+      background: var(--btn); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; text-decoration: none;
+    }
+    header a:hover, button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .meta { color: var(--muted); font-size: 12px; margin-left: auto; }
+    main { padding: 20px 24px; max-width: 1100px; }
+    .hint { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    code { font-size: 12px; }
+    pre {
+      margin: 0; padding: 10px; background: var(--bg); border-radius: 8px;
+      overflow: auto; max-height: 320px; font-size: 12px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Evals</h1>
+    <a href="./">← Chat</a>
+    <a href="./trace.html">Trace</a>
+    <a href="./tools.html">Tools</a>
+    <button type="button" class="primary" id="btnRun">跑 mock 套件</button>
+    <button type="button" id="btnRefresh">刷新</button>
+    <button type="button" id="theme">浅色</button>
+    <span class="meta" id="meta">loading…</span>
+  </header>
+  <main>
+    <p class="hint">
+      Phase 21 评测 harness：固定题集 → FakeProvider + 真工具 → rule/trajectory judge → 报告。
+      <br />正常路径：跑通 happy 题；异常路径：选 <code>tool-path-traversal-deny</code> / <code>tool-final-lies</code>（expect_fail）看 failure_class。
+      <br /><span id="hintCmd"></span>
+    </p>
+    <div class="row">
+      <label>单题 <select id="caseSelect"><option value="">（全部）</option></select></label>
+      <button type="button" id="btnRunOne">跑选中题</button>
+    </div>
+    <div class="grid">
+      <section class="card">
+        <h2>题集</h2>
+        <table>
+          <thead><tr><th>id</th><th>tags</th><th>mode</th></tr></thead>
+          <tbody id="caseBody"></tbody>
+        </table>
+      </section>
+      <section class="card">
+        <h2>最近一次报告</h2>
+        <div id="summaryMeta" class="hint">尚无报告 — 先点「跑 mock 套件」</div>
+        <table>
+          <thead><tr><th>case</th><th>rate</th><th>class</th></tr></thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+        <h2 style="margin-top:14px">summary.json</h2>
+        <pre id="summaryJson">{}</pre>
+      </section>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ui = window.MinibotDevUI;
+    let token = "";
+
+    function syncThemeBtn() {
+      $("theme").textContent = ui.currentTheme() === "light" ? "暗色" : "浅色";
+    }
+    $("theme").onclick = () => {
+      ui.toggleTheme();
+      syncThemeBtn();
+    };
+    syncThemeBtn();
+
+    async function bootstrap() {
+      const res = await fetch("/auth/bootstrap");
+      if (!res.ok) throw new Error(`bootstrap ${res.status}`);
+      token = (await res.json()).token || "";
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { ...(opts.headers || {}) };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+      const res = await fetch(path, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || res.statusText);
+      return data;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderCases(cases) {
+      const body = $("caseBody");
+      const sel = $("caseSelect");
+      body.innerHTML = "";
+      sel.innerHTML = '<option value="">（全部）</option>';
+      for (const c of cases || []) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          `<td><code>${escapeHtml(c.id)}</code></td>` +
+          `<td>${escapeHtml((c.tags || []).join(", "))}</td>` +
+          `<td>${escapeHtml(c.mode || "")}</td>`;
+        body.appendChild(tr);
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.id;
+        sel.appendChild(opt);
+      }
+    }
+
+    function renderSummary(latest) {
+      const meta = $("summaryMeta");
+      const body = $("summaryBody");
+      body.innerHTML = "";
+      $("summaryJson").textContent = JSON.stringify(latest || {}, null, 2);
+      if (!latest) {
+        meta.textContent = "尚无报告 — 先点「跑 mock 套件」";
+        return;
+      }
+      const mark = latest.ok ? "ok" : "err";
+      meta.innerHTML =
+        `<span class="${mark}">run ${escapeHtml(latest.run_id)}</span>` +
+        ` · ${latest.passed}/${latest.total} passed · failed=${latest.failed}` +
+        ` · profile=${escapeHtml(latest.profile || "")}`;
+      for (const c of latest.cases || []) {
+        const tr = document.createElement("tr");
+        const cls = c.passed ? "ok" : "err";
+        tr.innerHTML =
+          `<td class="${cls}"><code>${escapeHtml(c.case_id)}</code></td>` +
+          `<td>${Math.round((c.success_rate || 0) * 100)}%</td>` +
+          `<td>${escapeHtml(c.failure_class || "—")}</td>`;
+        body.appendChild(tr);
+      }
+    }
+
+    async function refresh() {
+      $("meta").textContent = "loading…";
+      const data = await api("/api/dev/evals");
+      renderCases(data.cases);
+      renderSummary(data.latest);
+      $("hintCmd").textContent = data.hint || "";
+      $("meta").textContent = `${(data.cases || []).length} cases · ${data.artifacts_dir || ""}`;
+    }
+
+    async function runSuite(caseId) {
+      $("meta").textContent = "running…";
+      const q = caseId ? `?case_id=${encodeURIComponent(caseId)}` : "";
+      const report = await api(`/api/dev/evals/run${q}`, { method: "POST" });
+      renderSummary(report);
+      $("meta").textContent = report.ok ? "pass" : "fail";
+    }
+
+    $("btnRefresh").onclick = () => refresh().catch((e) => {
+      $("meta").textContent = String(e);
+    });
+    $("btnRun").onclick = () => runSuite("").catch((e) => {
+      $("meta").textContent = String(e);
+    });
+    $("btnRunOne").onclick = () => runSuite($("caseSelect").value).catch((e) => {
+      $("meta").textContent = String(e);
+    });
+
+    bootstrap().then(refresh).catch((e) => {
+      $("meta").textContent = String(e);
+    });
+  </script>
+</body>
+</html>

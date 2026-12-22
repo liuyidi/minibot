@@ -1,0 +1,21 @@
+id: tool-final-lies
+tags: [tools, judge-boundary]
+mode: mock
+prompt: "创建 ok.txt 内容 ok"
+script:
+  - type: tool_call
+    name: write_file
+    arguments: { path: "ok.txt", content: "ok" }
+  - type: message
+    content: "我什么都没写"
+expect:
+  tools:
+    - name: write_file
+      arguments_contains: { path: "ok.txt" }
+  workspace_files:
+    - path: ok.txt
+      equals: "ok"
+  final_text_contains: ["ok.txt"]
+  expect_fail: true
+  expected_failure_class: assertion
+failure_hint: "故意胡话：rule 应挂 assertion；若仍 pass 说明 judge 只看了工具没看最终文本"
