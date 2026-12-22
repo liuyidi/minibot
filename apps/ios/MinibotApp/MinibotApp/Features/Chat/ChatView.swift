@@ -1,11 +1,15 @@
 import MinibotClient
+import PhotosUI
 import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
 
 struct ChatMessage: Identifiable, Equatable {
     let id: String
     var role: String
     var content: String
     var reasoning: String
+    var attachments: [ChatAttachment]
     var isStreaming: Bool
 }
 
@@ -13,9 +17,11 @@ struct ChatMessage: Identifiable, Equatable {
 final class ChatViewModel: ObservableObject {
     @Published var messages: [ChatMessage] = []
     @Published var draft = ""
+    @Published var pendingAttachments: [ChatAttachment] = []
     @Published var isStreaming = false
     @Published var errorText: String?
     @Published var statusHint = ""
+    @Published var isImportingAttachments = false
 
     let session: SessionSummary
     private weak var app: AppModel?
@@ -23,9 +29,23 @@ final class ChatViewModel: ObservableObject {
     private var unsub: MinibotWsClient.Unsubscribe?
     private var streamingAssistantId: String?
 
+    private let maxAttachments = ChatAttachmentLimits.maxCount
+    private let maxFileBytes = ChatAttachmentLimits.maxFileBytes
+
+    static let starterSuggestions = [
+        "总结一下当前会话",
+        "帮我写一段回复",
+        "列出可执行的下一步",
+    ]
+
     init(session: SessionSummary) {
         self.session = session
         self.chatId = SessionKey.bareId(session.key)
+    }
+
+    var canSend: Bool {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (!text.isEmpty || !pendingAttachments.isEmpty) && !isStreaming && !isImportingAttachments
     }
 
     func bind(app: AppModel) {
@@ -42,14 +62,16 @@ final class ChatViewModel: ObservableObject {
         }
         do {
             if let thread = try await client.sessions.getThread(session.key) {
+                let base = client.baseUrl
                 messages = thread.messages
                     .filter { $0.role == "user" || $0.role == "assistant" }
-                    .map {
+                    .map { row in
                         ChatMessage(
-                            id: $0.id,
-                            role: $0.role,
-                            content: $0.content,
-                            reasoning: $0.reasoning ?? "",
+                            id: row.id,
+                            role: row.role,
+                            content: row.content,
+                            reasoning: row.reasoning ?? "",
+                            attachments: Self.mapThreadMedia(row.media, baseURL: base),
                             isStreaming: false
                         )
                     }
@@ -76,26 +98,193 @@ final class ChatViewModel: ObservableObject {
         unsub = nil
     }
 
+    func removePendingAttachment(id: String) {
+        pendingAttachments.removeAll { $0.id == id }
+    }
+
+    func applySuggestion(_ text: String) {
+        draft = text
+    }
+
+    func ingestPhotoItems(_ items: [PhotosPickerItem]) async {
+        guard !items.isEmpty else { return }
+        isImportingAttachments = true
+        defer { isImportingAttachments = false }
+
+        for item in items {
+            guard pendingAttachments.count < maxAttachments else {
+                errorText = "最多添加 \(maxAttachments) 个附件"
+                break
+            }
+            do {
+                guard let data = try await item.loadTransferable(type: Data.self) else { continue }
+                guard let image = UIImage(data: data) else {
+                    errorText = "无法读取所选图片"
+                    continue
+                }
+                guard let encoded = encodeImage(image, preferredName: "photo.jpg") else {
+                    errorText = "图片过大或无法编码（单文件 ≤ 6MB）"
+                    continue
+                }
+                pendingAttachments.append(encoded)
+            } catch {
+                errorText = error.localizedDescription
+            }
+        }
+    }
+
+    func ingestFileURLs(_ urls: [URL]) {
+        for url in urls {
+            guard pendingAttachments.count < maxAttachments else {
+                errorText = "最多添加 \(maxAttachments) 个附件"
+                break
+            }
+            let accessed = url.startAccessingSecurityScopedResource()
+            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+            do {
+                let data = try Data(contentsOf: url)
+                guard data.count <= maxFileBytes else {
+                    errorText = "文件过大（单文件 ≤ 6MB）"
+                    continue
+                }
+                let mediaType = mimeType(for: url) ?? "application/octet-stream"
+                guard isAllowedUploadMIME(mediaType) else {
+                    errorText = "不支持的文件类型：\(mediaType)"
+                    continue
+                }
+                if mediaType.hasPrefix("image/"), let image = UIImage(data: data) {
+                    if let encoded = encodeImage(image, preferredName: url.lastPathComponent) {
+                        pendingAttachments.append(encoded)
+                    } else {
+                        errorText = "图片过大或无法编码（单文件 ≤ 6MB）"
+                    }
+                    continue
+                }
+                pendingAttachments.append(
+                    .file(
+                        filename: url.lastPathComponent,
+                        mediaType: mediaType,
+                        localData: data
+                    )
+                )
+            } catch {
+                errorText = error.localizedDescription
+            }
+        }
+    }
+
     func send() async {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, let client = app?.client else { return }
+        let attachments = pendingAttachments
+        guard canSend, let client = app?.client else { return }
+
         draft = ""
+        pendingAttachments = []
         messages.append(
-            ChatMessage(id: UUID().uuidString, role: "user", content: text, reasoning: "", isStreaming: false)
+            ChatMessage(
+                id: UUID().uuidString,
+                role: "user",
+                content: text,
+                reasoning: "",
+                attachments: attachments,
+                isStreaming: false
+            )
         )
         let assistantId = UUID().uuidString
         streamingAssistantId = assistantId
         messages.append(
-            ChatMessage(id: assistantId, role: "assistant", content: "", reasoning: "", isStreaming: true)
+            ChatMessage(
+                id: assistantId,
+                role: "assistant",
+                content: "",
+                reasoning: "",
+                attachments: [],
+                isStreaming: true
+            )
         )
         isStreaming = true
         errorText = nil
-        client.ws.sendMessage(chatId, content: text)
+
+        let media: [MinibotWsClient.OutboundMedia] = attachments.compactMap { item in
+            guard let dataURL = item.dataURL else { return nil }
+            return .init(dataURL: dataURL, name: item.filename)
+        }
+        client.ws.sendMessage(chatId, content: text, media: media.isEmpty ? nil : media)
     }
 
     func abort() {
         app?.client?.ws.abort(chatId)
         finishStream()
+    }
+
+    private static func mapThreadMedia(
+        _ media: [ThreadMediaAttachment]?,
+        baseURL: String
+    ) -> [ChatAttachment] {
+        guard let media, !media.isEmpty else { return [] }
+        return media.map { item in
+            let name = item.name
+            let kind = (item.kind ?? "").lowercased()
+            let mediaType: String = {
+                switch kind {
+                case "image": return "image/jpeg"
+                case "video": return "video/mp4"
+                case "file":
+                    if let name, let type = UTType(filenameExtension: (name as NSString).pathExtension),
+                       let mime = type.preferredMIMEType
+                    {
+                        return mime
+                    }
+                    return "application/octet-stream"
+                default:
+                    if kind.hasPrefix("image") { return "image/jpeg" }
+                    return "application/octet-stream"
+                }
+            }()
+            return .file(
+                url: URLHelpers.resolveMediaURL(item.url, baseURL: baseURL),
+                filename: name,
+                mediaType: mediaType
+            )
+        }
+    }
+
+    private func encodeImage(_ image: UIImage, preferredName: String) -> ChatAttachment? {
+        var quality: CGFloat = 0.85
+        var jpeg: Data?
+        while quality >= 0.45 {
+            jpeg = image.jpegData(compressionQuality: quality)
+            if let jpeg, jpeg.count <= maxFileBytes { break }
+            quality -= 0.1
+        }
+        guard let jpeg, jpeg.count <= maxFileBytes else { return nil }
+        let name = preferredName.lowercased().hasSuffix(".jpg") || preferredName.lowercased().hasSuffix(".jpeg")
+            ? preferredName
+            : (preferredName as NSString).deletingPathExtension + ".jpg"
+        return .file(filename: name, mediaType: "image/jpeg", localData: jpeg)
+    }
+
+    private func mimeType(for url: URL) -> String? {
+        if let type = UTType(filenameExtension: url.pathExtension),
+           let mime = type.preferredMIMEType
+        {
+            return mime
+        }
+        return nil
+    }
+
+    private func isAllowedUploadMIME(_ mime: String) -> Bool {
+        let allowed: Set<String> = [
+            "image/png", "image/jpeg", "image/webp", "image/gif",
+            "video/mp4", "video/webm", "video/quicktime",
+            "application/json", "application/pdf", "application/toml",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/x-yaml", "application/xhtml+xml", "application/xml", "application/yaml",
+            "text/csv", "text/html", "text/markdown", "text/plain", "text/xml", "text/yaml",
+        ]
+        return allowed.contains(mime)
     }
 
     private func handle(_ event: InboundEvent) {
@@ -155,43 +344,37 @@ struct ChatView: View {
     @EnvironmentObject private var app: AppModel
     @Environment(\.brand) private var brand
     @StateObject private var model: ChatViewModel
+    @State private var photoPicks: [PhotosPickerItem] = []
+    @State private var showFileImporter = false
+    @State private var showScrollToBottom = false
 
     init(session: SessionSummary) {
         _model = StateObject(wrappedValue: ChatViewModel(session: session))
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 12) {
-                        ForEach(model.messages) { msg in
-                            MessageBubble(message: msg)
-                                .id(msg.id)
+        AEConversation {
+            VStack(spacing: 0) {
+                conversation
+                if let err = model.errorText {
+                    Text(err)
+                        .font(.system(size: 13))
+                        .foregroundStyle(brand.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 6)
+                }
+                if model.messages.isEmpty {
+                    AESuggestions {
+                        ForEach(ChatViewModel.starterSuggestions, id: \.self) { tip in
+                            AESuggestion(text: tip, action: model.applySuggestion)
                         }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+                    .padding(.bottom, 8)
                 }
-                .onChange(of: model.messages) { _, new in
-                    if let last = new.last {
-                        withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
-                    }
-                }
+                composer
             }
-
-            if let err = model.errorText {
-                Text(err)
-                    .font(.system(size: 13))
-                    .foregroundStyle(brand.red)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 6)
-            }
-
-            composer
         }
-        .background(brand.background)
         .navigationTitle(model.session.title.isEmpty ? "对话" : model.session.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(brand.background, for: .navigationBar)
@@ -200,116 +383,208 @@ struct ChatView: View {
             await model.start()
         }
         .onDisappear { model.stop() }
+        .onChange(of: photoPicks) { _, items in
+            guard !items.isEmpty else { return }
+            Task {
+                await model.ingestPhotoItems(items)
+                photoPicks = []
+            }
+        }
+        .fileImporter(
+            isPresented: $showFileImporter,
+            allowedContentTypes: Self.allowedFileTypes,
+            allowsMultipleSelection: true
+        ) { result in
+            switch result {
+            case let .success(urls):
+                model.ingestFileURLs(urls)
+            case let .failure(error):
+                model.errorText = error.localizedDescription
+            }
+        }
+    }
+
+    private static let allowedFileTypes: [UTType] = [
+        .image, .jpeg, .png, .gif,
+        .pdf, .plainText, .utf8PlainText, .json, .commaSeparatedText,
+        .html, .xml, .sourceCode,
+        .mpeg4Movie, .movie, .quickTimeMovie,
+        UTType(filenameExtension: "webp"),
+        UTType(filenameExtension: "md"),
+        UTType(filenameExtension: "yaml"),
+        UTType(filenameExtension: "yml"),
+        UTType(filenameExtension: "toml"),
+        UTType(filenameExtension: "docx"),
+        UTType(filenameExtension: "xlsx"),
+        UTType(filenameExtension: "pptx"),
+    ].compactMap { $0 }
+
+    private var conversation: some View {
+        ScrollViewReader { proxy in
+            ZStack(alignment: .bottomTrailing) {
+                ScrollView {
+                    AEConversationContent {
+                        if model.messages.isEmpty {
+                            AEConversationEmptyState(
+                                title: "开始对话",
+                                subtitle: "输入消息，或点下方建议快速开始。",
+                                systemImage: "bubble.left.and.bubble.right"
+                            )
+                            .id("empty")
+                        } else {
+                            ForEach(model.messages) { msg in
+                                ChatMessageRow(message: msg)
+                                    .id(msg.id)
+                            }
+                        }
+                    }
+                }
+                .onChange(of: model.messages) { _, new in
+                    if let last = new.last {
+                        withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
+                        showScrollToBottom = false
+                    }
+                }
+
+                if showScrollToBottom {
+                    AEConversationScrollButton {
+                        if let last = model.messages.last {
+                            withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
+                        }
+                        showScrollToBottom = false
+                    }
+                    .padding(.trailing, 16)
+                    .padding(.bottom, 12)
+                }
+            }
+        }
     }
 
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            TextField("输入消息", text: $model.draft, axis: .vertical)
-                .font(.system(size: 16))
-                .foregroundStyle(brand.text)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(brand.card)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(brand.composerBorder, lineWidth: 0.5)
-                )
-                .lineLimit(1 ... 6)
-
-            if model.isStreaming {
-                Button("停止", action: model.abort)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(brand.red)
-                    .padding(.bottom, 8)
-            } else {
-                Button {
-                    Task { await model.send() }
-                } label: {
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(brand.onPrimary)
-                        .frame(width: 36, height: 36)
-                        .background(brand.primary)
-                        .clipShape(Circle())
+        AEPromptInput {
+            AEPromptInputHeader {
+                if !model.pendingAttachments.isEmpty {
+                    Attachments(variant: .inline) {
+                        ForEach(model.pendingAttachments) { item in
+                            AttachmentChip(
+                                data: item,
+                                onRemove: { model.removePendingAttachment(id: item.id) }
+                            )
+                        }
+                    }
                 }
-                .disabled(model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .opacity(model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.35 : 1)
-                .padding(.bottom, 2)
+            }
+
+            AEPromptInputBody {
+                AEPromptInputTextarea(
+                    text: $model.draft,
+                    placeholder: "输入消息"
+                )
+            }
+
+            AEPromptInputFooter {
+                AEPromptInputTools {
+                    PhotosPicker(
+                        selection: $photoPicks,
+                        maxSelectionCount: max(
+                            1,
+                            ChatAttachmentLimits.maxCount - model.pendingAttachments.count
+                        ),
+                        matching: .images
+                    ) {
+                        attachToolLabel(systemName: "photo", busy: model.isImportingAttachments)
+                    }
+                    .disabled(attachDisabled)
+                    .accessibilityLabel("添加图片")
+
+                    AEPromptInputButton(systemImage: "paperclip", label: "添加文件") {
+                        showFileImporter = true
+                    }
+                    .disabled(attachDisabled)
+                }
+
+                Spacer(minLength: 0)
+
+                AEPromptInputSubmit(
+                    enabled: model.canSend,
+                    isStreaming: model.isStreaming,
+                    onSubmit: { Task { await model.send() } },
+                    onStop: model.abort
+                )
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(brand.card)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(brand.composerBorder)
-                .frame(height: 0.5)
+    }
+
+    private var attachDisabled: Bool {
+        model.isStreaming
+            || model.isImportingAttachments
+            || model.pendingAttachments.count >= ChatAttachmentLimits.maxCount
+    }
+
+    private func attachToolLabel(systemName: String, busy: Bool) -> some View {
+        Group {
+            if busy {
+                ProgressView()
+                    .tint(brand.gray)
+                    .scaleEffect(0.85)
+            } else {
+                Image(systemName: systemName)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(brand.textSecondary)
+            }
         }
+        .frame(width: 34, height: 34)
+        .background(brand.lightGray)
+        .clipShape(Circle())
     }
 }
 
-struct MessageBubble: View {
+struct ChatMessageRow: View {
     @Environment(\.brand) private var brand
     let message: ChatMessage
+    @State private var reasoningOpen = true
 
-    private var isUser: Bool { message.role == "user" }
-
-    var body: some View {
-        HStack {
-            if isUser { Spacer(minLength: 48) }
-            VStack(alignment: .leading, spacing: 8) {
-                if !message.reasoning.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        DisclosureGroup("思考过程") {
-                            Text(message.reasoning)
-                                .font(.system(size: 13))
-                                .foregroundStyle(brand.textSecondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(brand.text)
-                    }
-                    .padding(12)
-                    .background(brand.card)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(brand.border, lineWidth: 0.5)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-
-                Group {
-                    if message.content.isEmpty && message.isStreaming {
-                        Text("回复中…")
-                            .font(.system(size: 16))
-                            .foregroundStyle(brand.textSecondary)
-                    } else {
-                        Text(attributedContent)
-                            .font(.system(size: 16))
-                            .foregroundStyle(isUser ? brand.userBubbleText : brand.text)
-                            .textSelection(.enabled)
-                    }
-                }
-                .padding(.horizontal, isUser ? 14 : 0)
-                .padding(.vertical, isUser ? 10 : 0)
-                .background(isUser ? brand.userBubble : brand.assistantBubble)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-
-                if message.isStreaming {
-                    ProgressView()
-                        .tint(brand.gray)
-                        .scaleEffect(0.8)
-                }
-            }
-            if !isUser { Spacer(minLength: 8) }
-        }
+    private var role: AEMessageRole {
+        message.role == "user" ? .user : .assistant
     }
 
-    private var attributedContent: AttributedString {
-        (try? AttributedString(
-            markdown: message.content,
-            options: AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        )) ?? AttributedString(message.content)
+    var body: some View {
+        AEMessage(from: role) {
+            if !message.reasoning.isEmpty {
+                AEReasoning(
+                    isOpen: $reasoningOpen,
+                    isStreaming: message.isStreaming && message.content.isEmpty
+                ) {
+                    AEReasoningTrigger(
+                        isOpen: $reasoningOpen,
+                        title: "思考过程",
+                        isStreaming: message.isStreaming && message.content.isEmpty
+                    )
+                    AEReasoningContent(text: message.reasoning, isOpen: reasoningOpen)
+                }
+            }
+
+            if !message.attachments.isEmpty {
+                Attachments(variant: .grid) {
+                    ForEach(message.attachments) { item in
+                        AttachmentGridItem(data: item)
+                    }
+                }
+            }
+
+            if !(message.content.isEmpty && !message.isStreaming && message.attachments.isEmpty) {
+                AEMessageContent(role: role) {
+                    AEMessageResponse(text: message.content, isStreaming: message.isStreaming)
+                }
+            }
+
+            if role == .assistant, !message.content.isEmpty, !message.isStreaming {
+                AEMessageActions {
+                    AEMessageAction(systemImage: "doc.on.doc", label: "复制") {
+                        UIPasteboard.general.string = message.content
+                    }
+                }
+            }
+        }
     }
 }

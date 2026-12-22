@@ -198,7 +198,23 @@ public final class MinibotWsClient: @unchecked Sendable {
         }
     }
 
-    public func sendMessage(_ chatId: String, content: String, turnId: String? = nil) {
+    /// Outbound attachment for WS ``message.media`` (matches WebUI `OutboundMedia`).
+    public struct OutboundMedia: Sendable, Equatable {
+        public var dataURL: String
+        public var name: String?
+
+        public init(dataURL: String, name: String? = nil) {
+            self.dataURL = dataURL
+            self.name = name
+        }
+    }
+
+    public func sendMessage(
+        _ chatId: String,
+        content: String,
+        media: [OutboundMedia]? = nil,
+        turnId: String? = nil
+    ) {
         lock.lock()
         knownChats.insert(chatId)
         lock.unlock()
@@ -209,6 +225,13 @@ public final class MinibotWsClient: @unchecked Sendable {
             "webui": true,
         ]
         if let turnId { frame["turn_id"] = turnId }
+        if let media, !media.isEmpty {
+            frame["media"] = media.map { item -> [String: Any] in
+                var dict: [String: Any] = ["data_url": item.dataURL]
+                if let name = item.name { dict["name"] = name }
+                return dict
+            }
+        }
         queueSend(frame)
     }
 

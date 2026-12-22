@@ -34,6 +34,7 @@ struct SessionsView: View {
                     }
                 }
                 .onDelete(perform: delete)
+
             }
         }
         .listStyle(.plain)

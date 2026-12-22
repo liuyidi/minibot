@@ -20,10 +20,6 @@ struct RootView: View {
                             NavigationStack {
                                 SessionsView()
                             }
-                        case .devices:
-                            NavigationStack {
-                                DeviceToolsListView()
-                            }
                         case .me:
                             NavigationStack {
                                 SettingsView()
@@ -41,6 +37,25 @@ struct RootView: View {
                 .task {
                     await app.ensureReady()
                 }
+                .sheet(isPresented: $app.showAttachmentsPreview) {
+                    NavigationStack {
+                        AIElementsGallery()
+                            .toolbar {
+                                ToolbarItem(placement: .topBarTrailing) {
+                                    Button("完成") { app.showAttachmentsPreview = false }
+                                }
+                            }
+                    }
+                    .brandPalette(colorScheme, pack: pack)
+                    .environmentObject(app)
+                }
+            }
+        }
+        .onOpenURL { url in
+            let host = url.host?.lowercased() ?? ""
+            let path = url.path.lowercased()
+            if host == "attachments-preview" || path.contains("attachments-preview") {
+                app.showAttachmentsPreview = true
             }
         }
     }

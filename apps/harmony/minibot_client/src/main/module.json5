@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "minibot_client",
+    "type": "har",
+    "deviceTypes": [
+      "phone",
+      "tablet",
+      "2in1"
+    ]
+  }
+}

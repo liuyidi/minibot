@@ -5,6 +5,9 @@ import SwiftUI
 
 @MainActor
 final class AppModel: ObservableObject {
+    /// Gallery sheet for AI Elements chatbot ports (`minibot://attachments-preview`).
+    @Published var showAttachmentsPreview = false
+
     let preferences = PreferencesStore()
     private var cancellables = Set<AnyCancellable>()
 
@@ -24,6 +27,14 @@ final class AppModel: ObservableObject {
                 self?.objectWillChange.send()
             }
             .store(in: &cancellables)
+
+        // `defaults write … AttachmentsPreviewOnLaunch -bool YES` or simctl launch env.
+        if UserDefaults.standard.bool(forKey: "AttachmentsPreviewOnLaunch")
+            || ProcessInfo.processInfo.environment["MINIBOT_ATTACHMENTS_PREVIEW"] == "1"
+        {
+            showAttachmentsPreview = true
+            UserDefaults.standard.removeObject(forKey: "AttachmentsPreviewOnLaunch")
+        }
     }
 
     func rebuildClient() {

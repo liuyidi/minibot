@@ -8,6 +8,7 @@ enum MeRoute: Hashable {
     case account
     case devices
     case about
+    case developer
     case server
 }
 
@@ -39,7 +40,8 @@ struct SettingsView: View {
                 }
 
                 SettingsGroup(title: zh ? "关于" : "About") {
-                    navRow(MeRoute.about, title: zh ? "关于 Minibot" : "About Minibot", value: "v0.1.0", icon: "info.circle", showDivider: false)
+                    navRow(MeRoute.about, title: zh ? "关于 Minibot" : "About Minibot", value: "v0.1.0", icon: "info.circle")
+                    navRow(MeRoute.developer, title: zh ? "开发者中心" : "Developer", icon: "hammer", showDivider: false)
                 }
 
                 Button {
@@ -69,6 +71,7 @@ struct SettingsView: View {
             case .account: AccountSettingsView()
             case .devices: DevicesSettingsView()
             case .about: AboutSettingsView()
+            case .developer: DeveloperCenterView()
             case .server: ServerSettingsView()
             }
         }

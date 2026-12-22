@@ -51,8 +51,8 @@ MINIBOT_SERVER_REQUIRE_AUTH=false MINIBOT_SERVER_AUTH_PROVIDER=local \
 ## MVP 范围
 
 - Sessions 列表 / 新建 / 删除
-- 流式聊天、abort、reasoning 折叠、简易 Markdown
-- **设备** Tab：硬件 / 媒体 / 定位出行 / 系统平台 / 增长交易能力目录 + 详情试用（推送、分享、地图、日历、Keychain、ATT 等）
+- 流式聊天、abort、reasoning 折叠、Markdown（[MarkdownUI](https://github.com/gonzalezreal/swift-markdown-ui) / GFM；源码 vendored 于 `apps/ios/Vendor/`）
+- **开发者中心**（我的 → 关于 → 开发者中心）：设备能力目录 + AI Elements 组件预览
 - 主题（system / light / dark）与「我的」设置面
 - Gateway URL + optional secret / access token
 

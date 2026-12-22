@@ -2,13 +2,11 @@ import SwiftUI
 
 enum MainTab: Hashable {
     case chat
-    case devices
     case me
 
     var title: String {
         switch self {
         case .chat: return "对话"
-        case .devices: return "设备"
         case .me: return "我的"
         }
     }
@@ -16,7 +14,6 @@ enum MainTab: Hashable {
     var symbol: String {
         switch self {
         case .chat: return "bubble.left"
-        case .devices: return "cpu"
         case .me: return "person"
         }
     }
@@ -27,7 +24,7 @@ struct MainTabBar: View {
     @Binding var selection: MainTab
     @Environment(\.brand) private var brand
 
-    private let tabs: [MainTab] = [.chat, .devices, .me]
+    private let tabs: [MainTab] = [.chat, .me]
 
     var body: some View {
         HStack(spacing: 0) {

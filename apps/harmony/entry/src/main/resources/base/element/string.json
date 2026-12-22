@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "minibot HarmonyOS client"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "minibot main ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Minibot"
+    },
+    {
+      "name": "pasteboard_reason",
+      "value": "Used to try pasteboard in Devices tab"
+    }
+  ]
+}

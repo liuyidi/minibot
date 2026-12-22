@@ -1,0 +1,15 @@
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+/.hvigor
+/**/build
+/**/.cxx
+/**/oh_modules
+*.hap
+*.hsp
+*.app
+.DS_Store
+*.iml
+**/BuildProfile.ets
+**/oh-package-lock.json5

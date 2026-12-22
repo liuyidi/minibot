@@ -36,13 +36,17 @@ PBX_APP_GROUP = uid()
 PBX_PRODUCT_REF = uid()
 PBX_PACKAGE_REF = uid()
 PBX_PACKAGE_PRODUCT = uid()
+PBX_MARKDOWN_PACKAGE_REF = uid()
+PBX_MARKDOWN_PACKAGE_PRODUCT = uid()
 PBX_ASSET_REF = uid()
 PBX_INFO_REF = uid()
 PBX_FRAMEWORK_BUILD = uid()
+PBX_MARKDOWN_FRAMEWORK_BUILD = uid()
 PBX_ASSET_BUILD = uid()
 FEATURES_GROUP = uid()
 SESSIONS_GROUP = uid()
 CHAT_GROUP = uid()
+AI_ELEMENTS_GROUP = uid()
 SETTINGS_GROUP = uid()
 DEVICES_GROUP = uid()
 AUTH_GROUP = uid()
@@ -81,6 +85,10 @@ a(
     f"\t\t{PBX_FRAMEWORK_BUILD} /* MinibotClient in Frameworks */ = "
     f"{{isa = PBXBuildFile; productRef = {PBX_PACKAGE_PRODUCT} /* MinibotClient */; }};"
 )
+a(
+    f"\t\t{PBX_MARKDOWN_FRAMEWORK_BUILD} /* MarkdownUI in Frameworks */ = "
+    f"{{isa = PBXBuildFile; productRef = {PBX_MARKDOWN_PACKAGE_PRODUCT} /* MarkdownUI */; }};"
+)
 a("/* End PBXBuildFile section */")
 a("")
 a("/* Begin PBXFileReference section */")
@@ -111,6 +119,7 @@ a("\t\t\tisa = PBXFrameworksBuildPhase;")
 a("\t\t\tbuildActionMask = 2147483647;")
 a("\t\t\tfiles = (")
 a(f"\t\t\t\t{PBX_FRAMEWORK_BUILD} /* MinibotClient in Frameworks */,")
+a(f"\t\t\t\t{PBX_MARKDOWN_FRAMEWORK_BUILD} /* MarkdownUI in Frameworks */,")
 a("\t\t\t);")
 a("\t\t\trunOnlyForDeploymentPostprocessing = 0;")
 a("\t\t};")
@@ -159,20 +168,23 @@ a("\t\t\t);")
 a("\t\t\tpath = Features;")
 a('\t\t\tsourceTree = "<group>";')
 a("\t\t};")
-for group_id, name, dir_key in [
-    (SESSIONS_GROUP, "Sessions", "MinibotApp/Features/Sessions"),
-    (DEVICES_GROUP, "Devices", "MinibotApp/Features/Devices"),
-    (CHAT_GROUP, "Chat", "MinibotApp/Features/Chat"),
-    (AUTH_GROUP, "Auth", "MinibotApp/Features/Auth"),
-    (SETTINGS_GROUP, "Settings", "MinibotApp/Features/Settings"),
-    (SERVICES_GROUP, "Services", "MinibotApp/Services"),
-    (THEME_GROUP, "Theme", "MinibotApp/Theme"),
+for group_id, name, dir_key, extra_children in [
+    (SESSIONS_GROUP, "Sessions", "MinibotApp/Features/Sessions", ()),
+    (DEVICES_GROUP, "Devices", "MinibotApp/Features/Devices", ()),
+    (CHAT_GROUP, "Chat", "MinibotApp/Features/Chat", ((AI_ELEMENTS_GROUP, "AIElements"),)),
+    (AI_ELEMENTS_GROUP, "AIElements", "MinibotApp/Features/Chat/AIElements", ()),
+    (AUTH_GROUP, "Auth", "MinibotApp/Features/Auth", ()),
+    (SETTINGS_GROUP, "Settings", "MinibotApp/Features/Settings", ()),
+    (SERVICES_GROUP, "Services", "MinibotApp/Services", ()),
+    (THEME_GROUP, "Theme", "MinibotApp/Theme", ()),
 ]:
     a(f"\t\t{group_id} /* {name} */ = {{")
     a("\t\t\tisa = PBXGroup;")
     a("\t\t\tchildren = (")
     for path in by_dir.get(dir_key, []):
         a(f"\t\t\t\t{SOURCE_REFS[path]} /* {Path(path).name} */,")
+    for child_id, child_name in extra_children:
+        a(f"\t\t\t\t{child_id} /* {child_name} */,")
     a("\t\t\t);")
     a(f"\t\t\tpath = {name};")
     a('\t\t\tsourceTree = "<group>";')
@@ -197,6 +209,7 @@ a("\t\t\t);")
 a("\t\t\tname = MinibotApp;")
 a("\t\t\tpackageProductDependencies = (")
 a(f"\t\t\t\t{PBX_PACKAGE_PRODUCT} /* MinibotClient */,")
+a(f"\t\t\t\t{PBX_MARKDOWN_PACKAGE_PRODUCT} /* MarkdownUI */,")
 a("\t\t\t);")
 a("\t\t\tproductName = MinibotApp;")
 a(f"\t\t\tproductReference = {PBX_PRODUCT_REF} /* MinibotApp.app */;")
@@ -225,6 +238,9 @@ a("\t\t\t);")
 a(f"\t\t\tmainGroup = {PBX_MAIN_GROUP};")
 a("\t\t\tpackageReferences = (")
 a(f'\t\t\t\t{PBX_PACKAGE_REF} /* XCLocalSwiftPackageReference "../MinibotClient" */,')
+a(
+    f'\t\t\t\t{PBX_MARKDOWN_PACKAGE_REF} /* XCLocalSwiftPackageReference "../Vendor/swift-markdown-ui" */,'
+)
 a("\t\t\t);")
 a(f"\t\t\tproductRefGroup = {PBX_PRODUCTS_GROUP} /* Products */;")
 a('\t\t\tprojectDirPath = "";')
@@ -337,6 +353,12 @@ a(f'\t\t{PBX_PACKAGE_REF} /* XCLocalSwiftPackageReference "../MinibotClient" */ 
 a("\t\t\tisa = XCLocalSwiftPackageReference;")
 a('\t\t\trelativePath = ../MinibotClient;')
 a("\t\t};")
+a(
+    f'\t\t{PBX_MARKDOWN_PACKAGE_REF} /* XCLocalSwiftPackageReference "../Vendor/swift-markdown-ui" */ = {{'
+)
+a("\t\t\tisa = XCLocalSwiftPackageReference;")
+a('\t\t\trelativePath = ../Vendor/swift-markdown-ui;')
+a("\t\t};")
 a("/* End XCLocalSwiftPackageReference section */")
 a("")
 a("/* Begin XCSwiftPackageProductDependency section */")
@@ -344,6 +366,13 @@ a(f"\t\t{PBX_PACKAGE_PRODUCT} /* MinibotClient */ = {{")
 a("\t\t\tisa = XCSwiftPackageProductDependency;")
 a(f'\t\t\tpackage = {PBX_PACKAGE_REF} /* XCLocalSwiftPackageReference "../MinibotClient" */;')
 a("\t\t\tproductName = MinibotClient;")
+a("\t\t};")
+a(f"\t\t{PBX_MARKDOWN_PACKAGE_PRODUCT} /* MarkdownUI */ = {{")
+a("\t\t\tisa = XCSwiftPackageProductDependency;")
+a(
+    f'\t\t\tpackage = {PBX_MARKDOWN_PACKAGE_REF} /* XCLocalSwiftPackageReference "../Vendor/swift-markdown-ui" */;'
+)
+a("\t\t\tproductName = MarkdownUI;")
 a("\t\t};")
 a("/* End XCSwiftPackageProductDependency section */")
 a("\t};")

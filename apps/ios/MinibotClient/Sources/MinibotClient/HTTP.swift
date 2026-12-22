@@ -123,4 +123,19 @@ public enum URLHelpers {
         while s.hasSuffix("/") { s.removeLast() }
         return s
     }
+
+    /// Resolve a thread media URL that may be absolute, `data:`, or `/api/media/...`.
+    public static func resolveMediaURL(_ raw: String?, baseURL: String) -> URL? {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+            return nil
+        }
+        if raw.hasPrefix("data:") || raw.hasPrefix("http://") || raw.hasPrefix("https://") {
+            return URL(string: raw)
+        }
+        let base = trimTrailingSlash(baseURL)
+        if raw.hasPrefix("/") {
+            return URL(string: base + raw)
+        }
+        return URL(string: base + "/" + raw)
+    }
 }

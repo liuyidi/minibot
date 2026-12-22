@@ -1,0 +1,10 @@
+{
+  "name": "minibot_client",
+  "version": "1.0.0",
+  "description": "minibot Client API protocol layer (ArkTS)",
+  "main": "Index.ets",
+  "author": "liuyidi",
+  "license": "Apache-2.0",
+  "dependencies": {
+  }
+}

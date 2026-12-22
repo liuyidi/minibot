@@ -1,0 +1,13 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "minibot",
+  "version": "1.0.0",
+  "description": "minibot HarmonyOS client",
+  "main": "",
+  "author": "liuyidi",
+  "license": "Apache-2.0",
+  "dependencies": {
+  },
+  "devDependencies": {
+  }
+}

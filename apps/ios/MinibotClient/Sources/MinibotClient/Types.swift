@@ -76,6 +76,19 @@ public struct SessionSummary: Codable, Sendable, Identifiable, Equatable, Hashab
     }
 }
 
+/// Historical attachment from ``/api/sessions/.../webui-thread`` (`media[]`).
+public struct ThreadMediaAttachment: Codable, Sendable, Equatable {
+    public var kind: String?
+    public var url: String?
+    public var name: String?
+
+    public init(kind: String? = nil, url: String? = nil, name: String? = nil) {
+        self.kind = kind
+        self.url = url
+        self.name = name
+    }
+}
+
 public struct ThreadMessage: Codable, Sendable, Identifiable, Equatable {
     public var id: String
     public var role: String
@@ -83,10 +96,12 @@ public struct ThreadMessage: Codable, Sendable, Identifiable, Equatable {
     public var kind: String?
     public var reasoning: String?
     public var createdAt: Double?
+    public var media: [ThreadMediaAttachment]?
 
     enum CodingKeys: String, CodingKey {
         case id, role, content, kind, reasoning
         case createdAt
+        case media
     }
 
     public init(
@@ -95,7 +110,8 @@ public struct ThreadMessage: Codable, Sendable, Identifiable, Equatable {
         content: String,
         kind: String? = nil,
         reasoning: String? = nil,
-        createdAt: Double? = nil
+        createdAt: Double? = nil,
+        media: [ThreadMediaAttachment]? = nil
     ) {
         self.id = id
         self.role = role
@@ -103,6 +119,7 @@ public struct ThreadMessage: Codable, Sendable, Identifiable, Equatable {
         self.kind = kind
         self.reasoning = reasoning
         self.createdAt = createdAt
+        self.media = media
     }
 }
 
